@@ -43,6 +43,13 @@ class FakeDatabase:
         elif sql.startswith("SELECT snapshot"):
             rows = self.history.get(str(params[0]), [])
             self.result = [(row,) for row in rows] if "ORDER BY revision" in sql and "DESC" not in sql else ((rows[-1],) if rows else None)
+        elif sql.startswith("SELECT revision, topic, payload FROM fvls_place_outbox"):
+            matching = [
+                (row["revision"], "spotmap.event.place.changed.v1", row)
+                for row in self.outbox
+                if row["event_id"] == str(params[0]) and row["revision"] > params[1]
+            ]
+            self.result = matching[:params[2]]
         elif sql.startswith("SELECT 1 FROM spots"):
             self.result = (1,) if params[0] == self.spot else None
         elif sql.startswith("SELECT 1 FROM cable_installations"):
@@ -123,6 +130,30 @@ class InternalPlaceTests(unittest.TestCase):
         with patch("app.fvls_internal.settings.fvls_integration_token", ""):
             self.assertEqual(self.client.get(self.path, headers=self.auth).status_code, 403)
         self.assertEqual(self.client.put(self.path, json={**self.body, "address": "private"}, headers=self.auth).status_code, 422)
+
+    def test_scoped_read_only_feed_pagination_and_credentials(self):
+        self.assertEqual(self.client.put(self.path, json=self.body, headers=self.auth).status_code, 200)
+        second = {**self.body, "revision": 2, "usage_status": "reviewing"}
+        self.assertEqual(self.client.put(self.path, json=second, headers=self.auth).status_code, 200)
+        feed = self.path + "/changes"
+        self.assertEqual(self.client.get(feed, headers=self.auth).status_code, 403)
+        with patch("app.fvls_internal.settings.fvls_feed_token", "test-only-credential"), patch(
+            "app.fvls_internal.settings.fvls_feed_event_ids", str(self.event)
+        ):
+            self.assertEqual(self.client.get(feed, headers=self.auth).status_code, 403)
+        with patch("app.fvls_internal.settings.fvls_feed_token", "feed-test"), patch(
+            "app.fvls_internal.settings.fvls_feed_event_ids", str(self.event)
+        ):
+            self.assertEqual(self.client.get(feed, headers=self.auth).status_code, 401)
+            headers = {"Authorization": "Bearer feed-test"}
+            first = self.client.get(feed, headers=headers, params={"limit": 1})
+            self.assertEqual(first.status_code, 200)
+            self.assertEqual([x["revision"] for x in first.json()["items"]], [1])
+            self.assertEqual(self.client.get(feed, headers=headers, params={"after_revision": 1}).json()["items"][0]["revision"], 2)
+            self.assertEqual(self.client.get(feed, headers=headers, params={"after_revision": 2}).json()["items"], [])
+            other = f"/v1/internal/fvls/events/{uuid4()}/place/changes"
+            self.assertEqual(self.client.get(other, headers=headers).status_code, 403)
+            self.assertEqual(self.client.put(self.path, json=second, headers=headers).status_code, 401)
 
 
 if __name__ == "__main__":

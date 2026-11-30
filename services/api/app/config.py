@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     moderation_token: str = ""
     # Independent credential for the federation integration. Empty disables it.
     fvls_integration_token: str = ""
+    # Read-only feed is independently disabled until both fields are configured.
+    fvls_feed_token: str = ""
+    fvls_feed_event_ids: str = ""
     # Browser Maps JS API key (restrict by HTTP referrer in Yandex cabinet).
     yandex_maps_api_key: str = ""
     # Comma-separated hosts allowed to iframe /embed (no scheme). Empty → deny all remote.

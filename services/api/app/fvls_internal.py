@@ -5,7 +5,7 @@ import hmac
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.types.json import Jsonb
 
@@ -46,6 +46,41 @@ def _authorize(authorization: str | None) -> None:
     supplied = authorization[len(prefix):]
     if not hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
         raise HTTPException(401, "Invalid integration credential")
+
+
+@router.get("/events/{event_id}/place/changes")
+def place_changes(
+    event_id: UUID,
+    after_revision: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    authorization: str | None = Header(default=None),
+):
+    """Read an event-scoped feed without consuming or modifying the outbox."""
+    expected = settings.fvls_feed_token
+    allowed = {value.strip() for value in settings.fvls_feed_event_ids.split(",") if value.strip()}
+    if not expected or not allowed or (
+        settings.fvls_integration_token
+        and hmac.compare_digest(expected.encode("utf-8"), settings.fvls_integration_token.encode("utf-8"))
+    ):
+        raise HTTPException(403, "Federation feed disabled")
+    prefix = "Bearer "
+    if not authorization or not authorization.startswith(prefix) or not hmac.compare_digest(
+        authorization[len(prefix):].encode("utf-8"), expected.encode("utf-8")
+    ):
+        raise HTTPException(401, "Invalid feed credential")
+    if str(event_id) not in allowed:
+        raise HTTPException(403, "Event is outside feed scope")
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT revision, topic, payload FROM fvls_place_outbox "
+            "WHERE event_id=%s AND revision>%s ORDER BY revision LIMIT %s",
+            (event_id, after_revision, limit),
+        )
+        rows = cur.fetchall()
+    return {
+        "event_id": str(event_id),
+        "items": [{"revision": row[0], "topic": row[1], "payload": row[2]} for row in rows],
+    }
 
 
 @router.get("/events/{event_id}/place")
