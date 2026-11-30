@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     # Required for write moderation endpoints. Empty => promote disabled.
     moderation_token: str = ""
+    # Independent credential for the federation integration. Empty disables it.
+    fvls_integration_token: str = ""
     # Browser Maps JS API key (restrict by HTTP referrer in Yandex cabinet).
     yandex_maps_api_key: str = ""
     # Comma-separated hosts allowed to iframe /embed (no scheme). Empty → deny all remote.
