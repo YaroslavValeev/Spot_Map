@@ -49,6 +49,16 @@ class PostgresIntegrationTests(unittest.TestCase):
                     second = executor.submit(client.put, new_path, json=body, headers=headers)
                     self.assertEqual([first.result().status_code, second.result().status_code], [200, 200])
                 self.assertEqual(len(client.get(new_path + "/history", headers=headers).json()), 1)
+                with patch("app.fvls_internal.settings.fvls_feed_token", "feed-test"), patch(
+                    "app.fvls_internal.settings.fvls_feed_event_ids", str(event)
+                ):
+                    feed_headers = {"Authorization": "Bearer feed-test"}
+                    feed = client.get(path + "/changes", headers=feed_headers, params={"limit": 1})
+                    self.assertEqual(feed.status_code, 200)
+                    self.assertEqual([item["revision"] for item in feed.json()["items"]], [1])
+                    second_page = client.get(path + "/changes", headers=feed_headers, params={"after_revision": 1})
+                    self.assertEqual([item["revision"] for item in second_page.json()["items"]], [2])
+                    self.assertEqual(client.get(new_path + "/changes", headers=feed_headers).status_code, 403)
 
                 failing_event = uuid4()
                 failing_path = f"/v1/internal/fvls/events/{failing_event}/place"
