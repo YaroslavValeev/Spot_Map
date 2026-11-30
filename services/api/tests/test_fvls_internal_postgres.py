@@ -17,7 +17,7 @@ class PostgresIntegrationTests(unittest.TestCase):
     def test_revision_concurrency_and_history(self):
         url = os.environ["FVLS_TEST_DATABASE_URL"]
         migration = Path(os.environ["FVLS_TEST_MIGRATION"]).read_text(encoding="utf-8")
-        spot, event = uuid4(), uuid4()
+        spot, event, new_event, failing_event = uuid4(), uuid4(), uuid4(), uuid4()
         with psycopg.connect(url, autocommit=True) as conn:
             conn.execute("CREATE TABLE spots (id uuid PRIMARY KEY)")
             conn.execute("CREATE TABLE cable_installations (id uuid PRIMARY KEY, spot_id uuid REFERENCES spots(id))")
@@ -29,7 +29,7 @@ class PostgresIntegrationTests(unittest.TestCase):
         headers = {"Authorization": "Bearer test-only-credential"}
         with patch("app.fvls_internal.settings.database_url", url), patch(
             "app.fvls_internal.settings.fvls_integration_token", "test-only-credential"
-        ):
+        ), patch("app.fvls_internal.settings.fvls_write_event_ids", ",".join(map(str, (event, new_event, failing_event)))):
             with TestClient(app) as client:
                 self.assertEqual(client.put(path, json=body, headers=headers).status_code, 200)
 
@@ -42,7 +42,6 @@ class PostgresIntegrationTests(unittest.TestCase):
                     second = executor.submit(update, "negotiating")
                     self.assertEqual(sorted([first.result(), second.result()]), [200, 409])
                 self.assertEqual(len(client.get(path + "/history", headers=headers).json()), 2)
-                new_event = uuid4()
                 new_path = f"/v1/internal/fvls/events/{new_event}/place"
                 with ThreadPoolExecutor(max_workers=2) as executor:
                     first = executor.submit(client.put, new_path, json=body, headers=headers)
@@ -59,8 +58,9 @@ class PostgresIntegrationTests(unittest.TestCase):
                     second_page = client.get(path + "/changes", headers=feed_headers, params={"after_revision": 1})
                     self.assertEqual([item["revision"] for item in second_page.json()["items"]], [2])
                     self.assertEqual(client.get(new_path + "/changes", headers=feed_headers).status_code, 403)
+                    self.assertEqual(client.get(path + "/revisions/1", headers=feed_headers).json()["revision"], 1)
+                    self.assertEqual(client.get(path + "/revisions/3", headers=feed_headers).status_code, 404)
 
-                failing_event = uuid4()
                 failing_path = f"/v1/internal/fvls/events/{failing_event}/place"
                 with psycopg.connect(url, autocommit=True) as conn:
                     conn.execute("""
