@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     moderation_token: str = ""
     # Independent credential for the federation integration. Empty disables it.
     fvls_integration_token: str = ""
+    # Explicit event grants are required for writes and separate confirmations.
+    fvls_write_event_ids: str = ""
+    fvls_confirmation_token: str = ""
+    fvls_confirmation_event_ids: str = ""
+    fvls_confirmation_actor_id: str = ""
     # Read-only feed is independently disabled until both fields are configured.
     fvls_feed_token: str = ""
     fvls_feed_event_ids: str = ""
