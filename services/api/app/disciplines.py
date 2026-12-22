@@ -129,8 +129,16 @@ def _is_waterski_club(text: str, *, cableish: bool = False) -> bool:
 
 
 def _attach_wakesurf_family(found: set[str]) -> None:
-    if found & {"wakesurf", "wakeskim", "wakesurf_longboard", "wakefoil"}:
-        found.update(WAKESURF_FAMILY)
+    """Soft co-location for card tags.
+
+    - wakesurf ↔ wakeskim stay paired
+    - wakesurf_longboard / wakefoil only if explicitly detected (not invented)
+    Filter aliases still expand the full family for search.
+    """
+    if "wakesurf" in found:
+        found.add("wakeskim")
+    if "wakeskim" in found:
+        found.add("wakesurf")
 
 
 def classify_disciplines(
@@ -152,6 +160,27 @@ def classify_disciplines(
         for m in ("кольц", "circuit", "full_size_circuit", "кольцевая", "cable_circuit", "cable_ring")
     )
     is_reverse = any(m in text for m in ("реверс", "two_tower", "reversible", "cable_reverse"))
+    boat_ops = _has_explicit_boat_ops(text)
+    # Typical «Wake Park / вейкпарк» naming ⇒ cable venue unless explicit boat ops.
+    is_named_wake_park = any(
+        m in text
+        for m in (
+            "wake park",
+            "wakepark",
+            "вейкпарк",
+            "вейк-парк",
+            "вейк парк",
+            "вейкпарк",
+        )
+    ) and not any(
+        m in text
+        for m in (
+            "серф клуб",
+            "surf club",
+            "wakesurf club",
+            "вейксерф клуб",
+        )
+    )
     is_cableish = candidate_kind == "cable_installation" or any(
         m in text
         for m in (
@@ -162,23 +191,38 @@ def classify_disciplines(
             "cable",
             "wakeboard_cable",
             "rixen",
+            "winch",
         )
-    )
+    ) or (is_named_wake_park and not boat_ops)
     cable_primary = bool(
         candidate_kind == "cable_installation" or is_pool or is_ring or is_reverse or is_cableish
     )
-    boat_ops = _has_explicit_boat_ops(text)
 
     # --- Waterski clubs: classic trio + adaptive (never from bare WATER_SKI on cable) ---
     if _is_waterski_club(text, cableish=cable_primary):
         found.update(WATERSKI_CLUB_TAGS)
+        # Owner/source may explicitly say jump ramp is absent/temporary.
+        if any(
+            m in text
+            for m in (
+                "без трамплина",
+                "трамплина нет",
+                "трамплина временно",
+                "no jump",
+                "waterski_jump:false",
+            )
+        ):
+            found.discard("waterski_jump")
 
     # --- Wakesurf family (boat). Skip noisy WAKESURF tags on cable-only parks. ---
     allow_boat_surf = boat_ops or not cable_primary
     if allow_boat_surf:
         if any(m in text for m in ("wakesurf_longboard", "лонгборд", "longboard")):
             found.add("wakesurf_longboard")
-        if any(m in text for m in ("wakefoil", "вейкфойл", "wake foil", "гидрофойл")):
+        if any(
+            m in text
+            for m in ("wakefoil", "вейкфойл", "вейкфоил", "wake foil", "гидрофойл", "гидрофоил")
+        ):
             found.add("wakefoil")
         if any(m in text for m in ("wakeskim", "вейкским", "wake skim")):
             found.add("wakeskim")
@@ -232,10 +276,23 @@ def classify_disciplines(
         found.add("waterski_cable")
         found.add("wakeboard_cable")
 
-    # Staging clubs without explicit sport text: default P0 boat mix (never foil family alone).
-    if not found and candidate_kind != "cable_installation":
-        found.update({"wakesurf", "wakeboard_boat"})
-        _attach_wakesurf_family(found)
+    # Unknown venue without evidence: do NOT invent wakesurf-family / boat mix.
+    # Named wake parks are already treated as cableish above.
+    if not found and candidate_kind != "cable_installation" and not cable_primary:
+        boatish_name = any(
+            m in text
+            for m in (
+                "вейксерф",
+                "вейксёрф",
+                "wakesurf",
+                "серф клуб",
+                "surf club",
+                "катер",
+            )
+        )
+        if boatish_name:
+            found.update({"wakesurf", "wakeboard_boat"})
+            _attach_wakesurf_family(found)
 
     # Cable-only parks: strip boat sports unless explicit boat ops (катер…).
     if cable_primary and not boat_ops:
@@ -255,8 +312,25 @@ def classify_disciplines(
     return ordered
 
 
-def primary_discipline(slugs: Iterable[str]) -> str | None:
+def primary_discipline(
+    slugs: Iterable[str],
+    *,
+    entity_type: str | None = None,
+) -> str | None:
+    """Pick map pin icon slug.
+
+    Pure cable_installation pins keep installation facets first (pool/ring/reverse).
+    Spot/club hybrids with boat ops prefer boat sports so FVLS boat venues are not
+    painted as reverse-only when a winch amenity is also tagged.
+    """
     present = set(slugs)
+    kind = (entity_type or "").strip().lower()
+    cable_entity = kind in {"cable_installation", "cable", "installation"}
+    boat_present = present & (WAKESURF_FAMILY | {"wakeboard_boat"} | WATERSKI_CLUB_TAGS)
+    if boat_present and not cable_entity:
+        for slug in PRIMARY_ORDER:
+            if slug in boat_present:
+                return slug
     for slug in PRIMARY_ORDER:
         if slug in present:
             return slug
@@ -278,13 +352,14 @@ def expand_filter_selection(selected: set[str]) -> set[str]:
 
 
 def enrich_row_disciplines(row: dict[str, Any]) -> dict[str, Any]:
+    entity = row.get("entity_type") or row.get("candidate_kind")
     slugs = classify_disciplines(
         name=row.get("name") or row.get("raw_name"),
         raw_disciplines=row.get("raw_disciplines"),
         raw_address=row.get("raw_address"),
-        candidate_kind=row.get("entity_type") or row.get("candidate_kind"),
+        candidate_kind=entity,
     )
-    primary = primary_discipline(slugs)
+    primary = primary_discipline(slugs, entity_type=entity)
     meta = catalog_by_slug().get(primary or "", {})
     out = dict(row)
     out["disciplines"] = slugs

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SpotMap — карта</title>
+  <title>MyWave spot map — карта</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -15,7 +15,7 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"></div>
         <div>
-          <p class="brand-name">SpotMap</p>
+          <p class="brand-name">MyWave spot map</p>
           <p class="brand-sub">паспорта водноспортивных спотов</p>
         </div>
       </div>
@@ -53,9 +53,9 @@
         Владельцам
       </button>
       <details class="more-menu">
-        <summary aria-label="Оператору SpotMap">⋯</summary>
+        <summary aria-label="Оператору MyWave spot map">⋯</summary>
         <div class="more-menu-panel">
-          <p class="more-menu-lead">Инструменты оператора SpotMap. Для владельцев клуба — кнопка «Владельцам».</p>
+          <p class="more-menu-lead">Инструменты оператора MyWave spot map. Для владельцев клуба — кнопка «Владельцам».</p>
           <label class="toggle">
             <input type="checkbox" id="showStaging" />
             Черновики на карте
@@ -89,12 +89,20 @@
     </aside>
 
     <main class="map-wrap">
-      <div id="map" role="application" aria-label="Карта спотов SpotMap"></div>
+      <div id="map" role="application" aria-label="Карта спотов MyWave spot map"></div>
 
       <div id="emptyState" class="empty-state" hidden>
         <p class="empty-title">Ничего не найдено</p>
         <p class="empty-text">Измените запрос или снимите фильтр дисциплины.</p>
         <button type="button" class="empty-reset" id="emptyReset">Сбросить поиск</button>
+      </div>
+      <div id="mapError" class="empty-state map-error" hidden>
+        <p class="empty-title">Карта не загрузилась</p>
+        <p class="empty-text" id="mapErrorText">Не удалось подключить Яндекс.Карты. Можно повторить или открыть запасную карту OSM.</p>
+        <div class="empty-actions">
+          <button type="button" class="empty-reset" id="mapRetry">Повторить</button>
+          <button type="button" class="empty-reset empty-reset--secondary" id="mapUseOsm">Запасная карта OSM</button>
+        </div>
       </div>
       <div id="mapKeyHint" class="empty-state key-hint" hidden>
         <p class="empty-title">Нужен ключ Яндекс.Карт</p>

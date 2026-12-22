@@ -51,8 +51,14 @@ class DisciplineClassifyTests(unittest.TestCase):
             raw_disciplines="Вейксерф",
             raw_address="Москва, Карамышевская наб. 13",
         )
-        self.assertTrue(WAKESURF_FAMILY.issubset(tags))
+        self.assertIn("wakesurf", tags)
+        self.assertIn("wakeskim", tags)
+        # foil/longboard require explicit mention — not auto-invented on card
+        self.assertNotIn("wakefoil", tags)
+        self.assertNotIn("wakesurf_longboard", tags)
         self.assertNotIn("sup", tags)
+        # filters still expand full family
+        self.assertTrue(WAKESURF_FAMILY.issubset(expand_filter_selection({"wakesurf"})))
 
     def test_waterski_club_suite(self):
         tags = classify_disciplines(
@@ -124,8 +130,74 @@ class DisciplineClassifyTests(unittest.TestCase):
         )
         self.assertIn("cable_reverse", tags)
         self.assertIn("wakeboard_cable", tags)
-        self.assertTrue(WAKESURF_FAMILY.issubset(tags))
+        self.assertIn("wakesurf", tags)
+        self.assertIn("wakeskim", tags)
         self.assertIn("wakeboard_boat", tags)
+        self.assertNotIn("wakefoil", tags)
+        self.assertNotIn("wakesurf_longboard", tags)
+
+    def test_hybrid_spot_primary_prefers_boat_not_reverse(self):
+        row = enrich_row_disciplines(
+            {
+                "name": "SecretSpot (WakeDivision)",
+                "raw_disciplines": "WAKESURF;WAKEBOARD;катер;реверс",
+                "entity_type": "spot",
+            }
+        )
+        self.assertIn("cable_reverse", row["disciplines"])
+        self.assertIn("wakeboard_boat", row["disciplines"])
+        self.assertIn("wakesurf", row["disciplines"])
+        # Pin icon must read as boat/surf club, not reverse-only amenity.
+        self.assertIn(row["primary_discipline"], {"wakesurf", "wakeskim", "wakeboard_boat"})
+
+    def test_cable_installation_primary_stays_reverse(self):
+        row = enrich_row_disciplines(
+            {
+                "name": "WAKE52",
+                "raw_disciplines": "CABLE_REVERSE;реверс",
+                "entity_type": "cable_installation",
+            }
+        )
+        self.assertEqual(row["primary_discipline"], "cable_reverse")
+
+    def test_named_wake_park_defaults_to_cable_not_boat_family(self):
+        tags = classify_disciplines(
+            name="Orel Wake Park",
+            raw_disciplines=None,
+            candidate_kind="spot_or_club",
+        )
+        self.assertIn("cable_reverse", tags)
+        self.assertIn("wakeboard_cable", tags)
+        self.assertIn("waterski_cable", tags)
+        for boat in ("wakesurf", "wakeskim", "wakesurf_longboard", "wakefoil", "wakeboard_boat"):
+            self.assertNotIn(boat, tags)
+
+    def test_unknown_name_does_not_invent_wakesurf_family(self):
+        tags = classify_disciplines(
+            name="Random Spot XYZ",
+            raw_disciplines=None,
+            candidate_kind="spot_or_club",
+        )
+        self.assertEqual(tags, [])
+
+    def test_waterski_club_can_exclude_temporary_jump(self):
+        tags = classify_disciplines(
+            name="Loaded — Аксаково (р. Уча)",
+            raw_disciplines=(
+                "водные лыжи слалом;фигурное;waterski_slalom;waterski_tricks;"
+                "без трамплина;трамплина временно нет;"
+                "вейкборд за катером;wakeboard_boat;вейксерф;wakesurf;"
+                "вейкским;лонгборд;вейкфоил;катер"
+            ),
+            candidate_kind="spot_or_club",
+        )
+        self.assertIn("waterski_slalom", tags)
+        self.assertIn("waterski_tricks", tags)
+        self.assertNotIn("waterski_jump", tags)
+        self.assertIn("wakeboard_boat", tags)
+        self.assertIn("wakesurf", tags)
+        self.assertIn("wakesurf_longboard", tags)
+        self.assertIn("wakefoil", tags)
 
 
 if __name__ == "__main__":

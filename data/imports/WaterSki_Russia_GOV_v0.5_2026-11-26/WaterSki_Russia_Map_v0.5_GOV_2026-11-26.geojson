@@ -1,0 +1,309 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.191067,
+          55.939967
+        ]
+      },
+      "properties": {
+        "id": "VSK-VEGA",
+        "name": "Воднолыжный клуб «Вега»",
+        "region": "Московская область",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://vegawaterski.ru/chr2026.html; https://waterskifed.ru/; https://msra.mossport.ru/logistics/; https://msra.mossport.ru/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.888528,
+          56.069
+        ]
+      },
+      "properties": {
+        "id": "VSK-ALPHA",
+        "name": "Водно-спортивный клуб «Альфа»",
+        "region": "Московская область",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://waterski.su/kontakty/; https://waterski.su/chempionat-i-pervenstvo-po-vodnolyzhnomu-sportu-2025/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.42690083,
+          55.80433536
+        ]
+      },
+      "properties": {
+        "id": "STROGINO",
+        "name": "Строгино Wake Park / АНО «Водно-лыжный клуб Натальи Румянцевой»",
+        "region": "город Москва",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://stroginowakepark.ru/dokumenty/; https://msra.mossport.ru/; https://msra.mossport.ru/logistics/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.414502,
+          55.824575
+        ]
+      },
+      "properties": {
+        "id": "BUREVESTNIK",
+        "name": "Водно-спортивный комплекс «Буревестник»",
+        "region": "город Москва",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://burevest99a.ru/contacts/; https://waterski.mossport.ru/files/getFile.php?extension=docx&file=cca495536b33b67ccca413a5049798ed; https://msra.mossport.ru/; https://msra.mossport.ru/logistics/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          48.85767,
+          55.810117
+        ]
+      },
+      "properties": {
+        "id": "WAKEKAZAN-BG",
+        "name": "Wake Kazan — BG Family / Куземетьево",
+        "region": "Республика Татарстан",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://www.wakekazan.ru/; https://yandex.com/maps/org/yakht_klub_bg_family_by_burevestnik_group/131462831937/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.895148,
+          53.230046
+        ]
+      },
+      "properties": {
+        "id": "BORDSPORT",
+        "name": "Борд Спорт Вейк Парк",
+        "region": "Пензенская область",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://bordsport.ru/; https://yandex.com/maps/org/bord_sport_veyk_park/124885775869/; https://waterskifed.ru/posts/vizit-prezidenta-federatsii-vodnolyzhnogo-sporta-rossii-alekseia; https://www.penzainform.ru/news/city/2026/05/28/vejkbording_na_koltce_na_naberezhnoj_risana_proshli_pervie_sorevnovaniya.html",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          61.324224,
+          55.113231
+        ]
+      },
+      "properties": {
+        "id": "DAMBA",
+        "name": "Вейк-клуб «Дамба»",
+        "region": "Челябинская область",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://dambawakepark.ru/; https://yandex.com/maps/org/damba/36632323326/; https://waterskifed.ru/posts/year/all/4; https://bazanpa.ru/minsport-rossii-pismo-ot25062026-h7180770/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          43.9422,
+          56.3404
+        ]
+      },
+      "properties": {
+        "id": "RA-WAKE",
+        "name": "RA Wake Park",
+        "region": "Нижегородская область",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://wsfed52.ru/parks; https://wsfed52.ru/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          84.930383,
+          56.445524
+        ]
+      },
+      "properties": {
+        "id": "SIPAWAKE",
+        "name": "SipaWake Park",
+        "region": "Томская область",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://waterskifed.ru/regionalfed; https://yandex.com/maps/67/tomsk/house/ulitsa_sennaya_kurya_9_1/; https://sport-v-tomske.ru/press/news/5106; https://base.garant.ru/414773917/; https://sport-v-tomske.ru/press/news/5558",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          30.6727,
+          59.83
+        ]
+      },
+      "properties": {
+        "id": "HUMANOID",
+        "name": "Humanoid Wake Park & Boat",
+        "region": "Ленинградская область",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://humanoidpark.ru/; https://yandex.ru/maps/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.702686,
+          59.994844
+        ]
+      },
+      "properties": {
+        "id": "KINGWINCH-KRONSHTADT",
+        "name": "KINGWINCH — Кронштадт",
+        "region": "город Санкт-Петербург",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://kingwinch.ru/nashi-parki/; https://kingwinch.ru/nashi-parki/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          30.7075,
+          59.823611
+        ]
+      },
+      "properties": {
+        "id": "KINGWINCH-MYAGLOVO",
+        "name": "KINGWINCH — Мяглово",
+        "region": "Ленинградская область",
+        "record_type": "Спортивный объект",
+        "precision": "Опубликованные/ориентировочные",
+        "sources": "https://kingwinch.ru/nashi-parki/; https://kingwinch.ru/nashi-parki/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          38.8092,
+          58.0563
+        ]
+      },
+      "properties": {
+        "id": "RYB-TEMP-POOL",
+        "name": "Плавательный бассейн «Темп»",
+        "region": "Ярославская область",
+        "record_type": "Спортивный объект",
+        "precision": "Адресная точка вторичного каталога; проверить на карте",
+        "sources": "https://cheremuha.com/2025/03/14/figurnoe-katanie-bezo-lda-fotoreportazh-s-sorevnovanij-po-vodnolyzhnomu-sportu-v-rybinske.html; https://gazeta-rybinsk.ru/2026/02/27/162444; https://bassein-rybinsk.ru/bassejn/; https://yandex.com/maps/org/temp/1148283576/; https://yar.bebeshka.info/rybinsk/temp-180744/",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.3254,
+          55.0062
+        ]
+      },
+      "properties": {
+        "id": "OMSK-SIBIR",
+        "name": "Вейк-парк «Сибирь»",
+        "region": "Омская область",
+        "record_type": "Спортивный объект",
+        "precision": "Точка вторичного каталога; проверить вход и установку",
+        "sources": "https://t.me/s/funwakezone_omsk; https://bk55.ru/news/article/258305/; https://omsk.bebeshka.info/omsk/veyk-park-sibir-978892/; https://yandex.com/maps/org/veyk_park_sibir/144408637645/; https://omskzdes.ru/culture/85330.html",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          40.914379,
+          57.757062
+        ]
+      },
+      "properties": {
+        "id": "KOS-WAKESURFME",
+        "name": "Wakesurfme",
+        "region": "Костромская область",
+        "record_type": "Кандидат/требует проверки",
+        "precision": "Опубликованная точка каталога; старт/причал не проверен",
+        "sources": "https://prowakesurf.ru/clubs/tproduct/593261161-354135290741-wakesurfme; https://store.tildacdn.com/api/getproductslist/?c=1685295411338&getoptions=true&getparts=true&recid=593261161&size=36&storepartuid=448857978681",
+        "review_required": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          38.150221,
+          55.672525
+        ]
+      },
+      "properties": {
+        "id": "MO-WAKEFLOW",
+        "name": "Wake Flow Park",
+        "region": "Московская область",
+        "record_type": "Спортивный объект",
+        "precision": "Точка поставщика; точка старта не проверена",
+        "sources": "https://spwpsystem.ru/vejk-flou-park; https://wake-flow.ru/",
+        "review_required": true
+      }
+    }
+  ]
+}

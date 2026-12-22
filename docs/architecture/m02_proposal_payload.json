@@ -1,0 +1,13 @@
+{
+  "proposal_kind": "event_spot_link",
+  "event_code": "M02",
+  "event_dates": {
+    "start": "2027-06-26",
+    "end": "2027-06-27"
+  },
+  "spot_id": "7f20283a-7ef8-43f6-aa37-046447fcefe8",
+  "public_label": "Аксаково · Loaded р. Уча",
+  "requested_action": "link_event_to_confirmed_spot",
+  "deep_link_policy": "do_not_publish_on_site_until_spotmap_confirms",
+  "notes": "Owner/calendar request 2026-12-09. Spot already published; create proposal via API/UI only; human approve required."
+}

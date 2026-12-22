@@ -1,0 +1,248 @@
+{
+  "note": "OSINT approximate pins + public contacts. Sources: official sites / catalogs. Not pier-survey verified.",
+  "items": [
+    {
+      "match_names": ["Take Wake Konakovo", "Take Wake"],
+      "lat": 56.765614,
+      "lng": 36.741013,
+      "address": "Тверская область, Конаково, ул. Крутые Берега, 31",
+      "website": "https://takewake.ru/",
+      "phone": "+79051282284",
+      "evidence": "takewake.ru + komandirovka GPS hotel/club Krutye Berega 31"
+    },
+    {
+      "match_names": ["WakeJump", "Wake Jump"],
+      "lat": 56.049806,
+      "lng": 36.84703,
+      "address": "МО, Солнечногорск, д. Лопотово, база «Объект 3030»",
+      "website": "https://www.wakejump.ru/",
+      "phone": "+79258331618",
+      "evidence": "wakejump.ru published GPS 56.049806,36.847030"
+    },
+    {
+      "match_names": ["XWAVE.SURF", "Xwave.surf", "XWAVE"],
+      "lat": 55.96893,
+      "lng": 37.530486,
+      "address": "МО, Долгопрудный, Старое Дмитровское ш., 1",
+      "website": "https://xwave.surf/xwavemoscow",
+      "phone": "+79154518770",
+      "evidence": "urbanplaces/xwave.surf address GPS"
+    },
+    {
+      "match_names": ["Humanoid Wake Park", "Humanoid"],
+      "lat": 59.793078,
+      "lng": 30.687901,
+      "address": "ЛО, пос. имени Свердлова, 2-й мкр., 1Б",
+      "website": "https://humanoidpark.ru/",
+      "phone": "+79939878171",
+      "telegram_url": "https://t.me/humanoidpark",
+      "evidence": "humanoidpark.ru / place listing coords"
+    },
+    {
+      "match_names": ["Waveriders", "Вейврайдерс"],
+      "lat": 55.973481,
+      "lng": 37.713198,
+      "address": "МО, Подрезово, Прибрежная ул., 1Б",
+      "website": "https://waveriders.ru/",
+      "phone": "+79895772126",
+      "evidence": "waveriders.ru published GPS 55.973481,37.713198"
+    },
+    {
+      "match_names": ["WakeHome", "Wake Home"],
+      "lat": 55.794117,
+      "lng": 37.358813,
+      "address": "МО, Красногорск, Мякининское ш., 1",
+      "website": "https://wakehome.ru/",
+      "phone": "+79265872000",
+      "evidence": "wakehome.ru / place listing GPS"
+    },
+    {
+      "match_names": ["Arena Wake", "Арена"],
+      "lat": 57.078981,
+      "lng": 65.657741,
+      "address": "Тюмень, ул. Лесной пруд, 1, база «Пруд Лесной»",
+      "website": "https://arenawake.ru/",
+      "phone": "+79923060002",
+      "evidence": "arenawake.ru contacts + place GPS"
+    },
+    {
+      "match_names": ["Kupchino Wake Park", "Купчино"],
+      "lat": 59.85222,
+      "lng": 30.408192,
+      "address": "Санкт-Петербург, ул. Димитрова, 32, парк Героев-Пожарных",
+      "website": "https://kuwake.ru/",
+      "phone": "+79119520490",
+      "evidence": "kuwake.ru contacts + place GPS"
+    },
+    {
+      "match_names": ["WakeDivision"],
+      "exclude": "Завидово",
+      "lat": 55.7855,
+      "lng": 37.3708,
+      "address": "Москва, Рублёво-Архангельское / СберСити, Ривер Спейс",
+      "website": "https://wakedivision.ru/wakedivision-sbercity",
+      "phone": "+79801250585",
+      "evidence": "wakedivision sbercity page + address geocode approx"
+    },
+    {
+      "match_names": ["Wakesurfclub Endless Summer", "Endless Summer"],
+      "lat": 55.76,
+      "lng": 37.43,
+      "address": "Москва, Крылатское, ул. Островная, 2",
+      "website": "https://t.me/s/wakesurfclubES",
+      "telegram_url": "https://t.me/wakesurfclubES",
+      "evidence": "catalog address Ostrovnaya 2; Yandex geocode preferred on apply"
+    },
+    {
+      "match_names": ["WakeTeamPool", "WakeTeam Pool"],
+      "lat": 55.8035,
+      "lng": 37.6545,
+      "address": "Москва, Сиреневый б-р, 2",
+      "website": "https://www.waketeampool.ru/",
+      "evidence": "waketeampool.ru address Sirenevy blvd 2"
+    },
+    {
+      "match_names": ["Istrawake", "ISTRAWAKE", "IstraWake"],
+      "lat": 56.05,
+      "lng": 36.85,
+      "address": "МО, Солнечногорск / Лопотово",
+      "website": "http://www.istrawake.ru/",
+      "evidence": "istrawake.ru region; refine via geocoder"
+    },
+    {
+      "match_names": ["Moswake"],
+      "lat": 55.93,
+      "lng": 37.78,
+      "address": "МО, Мытищи, с. Троицкое, ул. Святотроицкая, 7Б",
+      "website": "https://trenera.ru/mytishchi/klub/moswake-selo-troitskoe-ul-sviatotroItskaia-d-7b",
+      "evidence": "catalog address Troitskoe 7B; geocode refine"
+    },
+    {
+      "match_names": ["ENSOPARK НН", "Ensopark", "ENSOPARK"],
+      "lat": 56.2965,
+      "lng": 44.002,
+      "address": "Нижний Новгород",
+      "website": "https://ensopark-nn.ru/wakepark",
+      "evidence": "ensopark-nn.ru; geocode refine by site address"
+    },
+    {
+      "match_names": ["HeyWake"],
+      "lat": 51.533,
+      "lng": 46.034,
+      "address": "Саратов",
+      "website": "https://www.heywake.ru/",
+      "evidence": "heywake.ru; geocode refine"
+    },
+    {
+      "match_names": ["Kingwinch — Золотая Долина", "Kingwinch", "Золотая Долина"],
+      "lat": 60.52,
+      "lng": 29.9,
+      "address": "ЛО, Коробицыно / Золотая Долина",
+      "website": "https://kingwinch.ru/nashi-parki/",
+      "evidence": "kingwinch.ru parks page; geocode refine"
+    },
+    {
+      "match_names": ["Mera by Kingwinch", "Mera"],
+      "lat": 54.314,
+      "lng": 48.403,
+      "address": "Ульяновск",
+      "website": "https://kingwinch.ru/nashi-parki/mera-by-kingwinch.html",
+      "evidence": "kingwinch Mera page; geocode refine"
+    },
+    {
+      "match_names": ["Aistovo Wake Park", "Aistovo"],
+      "lat": 54.71,
+      "lng": 20.51,
+      "address": "Калининград",
+      "website": "https://aistovo39.ru/page73069349.html",
+      "evidence": "aistovo39.ru; geocode refine"
+    },
+    {
+      "match_names": ["Парус 39", "Wake39", "Wake 39"],
+      "lat": 54.71,
+      "lng": 20.5,
+      "address": "Калининград",
+      "website": "https://visit-kaliningrad.ru/entertainment/activities/ekstrim/wake-fam",
+      "evidence": "visit-kaliningrad listing; geocode refine"
+    },
+    {
+      "match_names": ["Bord Sport", "Лэйк Парк"],
+      "lat": 53.2,
+      "lng": 45.0,
+      "address": "Пенза",
+      "website": "https://bordsport.ru/",
+      "evidence": "bordsport.ru; geocode refine"
+    },
+    {
+      "match_names": ["Wake Adventure", "NEW-018"],
+      "lat": 56.1344,
+      "lng": 37.546165,
+      "address": "МО, Мытищи / Федоскино",
+      "website": "https://wakeadventure.ru/",
+      "evidence": "research marker + wakeadventure.ru (pier not surveyed)"
+    },
+    {
+      "match_names": ["OceanSpirit", "Ocean Spirit"],
+      "lat": 55.79,
+      "lng": 37.39,
+      "address": "Москва, ул. Исаковского, 37",
+      "evidence": "catalog Isakovskogo 37; geocode refine"
+    },
+    {
+      "match_names": ["Sportstation Sokolniki", "SportStation Sokolniki"],
+      "lat": 55.7935,
+      "lng": 37.679,
+      "address": "Москва, парк Сокольники",
+      "evidence": "Sokolniki park listing approx; geocode refine"
+    },
+    {
+      "match_names": ["Wake Station Sokolniki"],
+      "lat": 55.794,
+      "lng": 37.68,
+      "address": "Москва, парк Сокольники",
+      "evidence": "Sokolniki park listing approx; geocode refine"
+    },
+    {
+      "match_names": ["WakeUpMoscow", "Wake Up Moscow"],
+      "lat": 55.79,
+      "lng": 37.4,
+      "address": "Москва, Строгинский мост",
+      "evidence": "catalog Strogino bridge approx; geocode refine"
+    },
+    {
+      "match_names": ["Вейксерф клуб Локал", "Local Surf"],
+      "lat": 55.79,
+      "lng": 37.405,
+      "address": "Москва, Строгинский мост",
+      "evidence": "catalog Strogino bridge approx; geocode refine"
+    },
+    {
+      "match_names": ["Gloria Wake Park", "Gloria"],
+      "lat": 55.55,
+      "lng": 37.35,
+      "address": "Новая Москва, Проектируемый пр. 389",
+      "evidence": "catalog New Moscow address; geocode refine"
+    },
+    {
+      "match_names": ["NEW-039", "Wake Park «Добрый»", "Добрый"],
+      "lat": 56.17,
+      "lng": 41.5,
+      "address": "Владимирская область, Доброград",
+      "evidence": "Dobrograd settlement approx; geocode refine"
+    },
+    {
+      "match_names": ["NEW-031", "Горчухино"],
+      "lat": 55.45,
+      "lng": 36.7,
+      "address": "МО, Наро-Фоминский округ, дер. Горчухино",
+      "evidence": "village approx from catalog; geocode refine"
+    },
+    {
+      "match_names": ["NEW-014", "ВейкПриют"],
+      "lat": 55.38,
+      "lng": 39.03,
+      "address": "МО, Егорьевский округ, д. Семёновская, КП «Любляна»",
+      "evidence": "KP Ljubljana Semenovskaya approx; geocode refine"
+    }
+  ]
+}

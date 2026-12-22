@@ -4,7 +4,12 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
   const statsEl = document.getElementById("stats");
   const queueEl = document.getElementById("queue");
   const emptyState = document.getElementById("emptyState");
+  const mapError = document.getElementById("mapError");
+  const mapErrorText = document.getElementById("mapErrorText");
+  const mapRetry = document.getElementById("mapRetry");
+  const mapUseOsm = document.getElementById("mapUseOsm");
   const mapKeyHint = document.getElementById("mapKeyHint");
+  const mapProviderNote = document.getElementById("mapProviderNote");
   const kindFilter = document.getElementById("kindFilter");
   const showStaging = document.getElementById("showStaging");
   const disciplineFiltersEl = document.getElementById("disciplineFilters");
@@ -25,6 +30,14 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
   const ownerAdminRoot = document.getElementById("ownerAdminRoot");
   const EMBED_MODE = document.body?.dataset?.mode === "embed";
   const EMBED_HOST = document.body?.dataset?.host || "mywave";
+  const MAP_REGION = (
+    document.body?.dataset?.region ||
+    new URLSearchParams(location.search).get("region") ||
+    ""
+  )
+    .trim()
+    .toLowerCase();
+  let regionMeta = null;
 
   function normalizeTelegramUrl(raw) {
     if (!raw) return null;
@@ -143,6 +156,10 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
   let mapMeta = {};
   let map = null;
   let placemarks = null;
+  /** @type {"yandex"|"leaflet"|null} */
+  let mapEngine = null;
+  let leafletLayerGroup = null;
+  let lastMapsApiKey = "";
   let pinLayout = null;
   let selectedPinId = null;
   let selectedClusterKey = null;
@@ -445,7 +462,7 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
       paintMap(false);
       if (map && item.feature?.geometry?.coordinates) {
         const [lng, lat] = item.feature.geometry.coordinates;
-        map.setCenter([lat, lng], Math.max(map.getZoom(), 12), { duration: 250 });
+        focusMapAt(lat, lng, 12);
       }
     }
   }
@@ -529,17 +546,93 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     disciplineFiltersEl.innerHTML = "";
   }
 
-  function loadYmapsScript(apiKey) {
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function hideMapOverlays() {
+    if (emptyState) emptyState.hidden = true;
+    if (mapError) mapError.hidden = true;
+    if (mapKeyHint) mapKeyHint.hidden = true;
+  }
+
+  function showMapError(message) {
+    if (emptyState) emptyState.hidden = true;
+    if (mapKeyHint) mapKeyHint.hidden = true;
+    if (mapErrorText && message) mapErrorText.textContent = message;
+    if (mapError) mapError.hidden = false;
+  }
+
+  function loadScriptOnce(src, attrName) {
     return new Promise((resolve, reject) => {
-      if (window.ymaps) {
-        resolve(window.ymaps);
+      const existing = document.querySelector(`script[${attrName}]`);
+      if (existing) {
+        if (existing.dataset.loaded === "1") {
+          resolve();
+          return;
+        }
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error(`script failed: ${src}`)), {
+          once: true,
+        });
         return;
       }
       const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.setAttribute(attrName, "1");
+      script.onload = () => {
+        script.dataset.loaded = "1";
+        resolve();
+      };
+      script.onerror = () => reject(new Error(`script failed: ${src}`));
+      document.head.appendChild(script);
+    });
+  }
+
+  function loadCssOnce(href, attrName) {
+    if (document.querySelector(`link[${attrName}]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.setAttribute(attrName, "1");
+    document.head.appendChild(link);
+  }
+
+  function loadYmapsScriptOnce(apiKey) {
+    return new Promise((resolve, reject) => {
+      if (window.ymaps) {
+        window.ymaps.ready(() => resolve(window.ymaps));
+        return;
+      }
       const params = new URLSearchParams({ lang: "ru_RU" });
       if (apiKey) params.set("apikey", apiKey);
-      script.src = `https://api-maps.yandex.ru/2.1/?${params.toString()}`;
+      const src = `https://api-maps.yandex.ru/2.1/?${params.toString()}`;
+      const attr = "data-spotmap-ymaps";
+      const existing = document.querySelector(`script[${attr}]`);
+      if (existing) {
+        existing.addEventListener(
+          "load",
+          () => {
+            if (!window.ymaps) {
+              reject(new Error("ymaps not available"));
+              return;
+            }
+            window.ymaps.ready(() => resolve(window.ymaps));
+          },
+          { once: true }
+        );
+        existing.addEventListener(
+          "error",
+          () => reject(new Error("yandex maps script failed")),
+          { once: true }
+        );
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = src;
       script.async = true;
+      script.setAttribute(attr, "1");
       script.onload = () => {
         if (!window.ymaps) {
           reject(new Error("ymaps not available"));
@@ -552,9 +645,42 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     });
   }
 
+  async function loadYmapsScript(apiKey, { retries = 3 } = {}) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= retries; attempt += 1) {
+      try {
+        // Remove failed tag so retry creates a fresh request.
+        if (attempt > 1) {
+          document.querySelectorAll("script[data-spotmap-ymaps]").forEach((el) => el.remove());
+          // stale global guard
+          try {
+            delete window.ymaps;
+          } catch (_) {
+            window.ymaps = undefined;
+          }
+        }
+        return await loadYmapsScriptOnce(apiKey);
+      } catch (err) {
+        lastErr = err;
+        await sleep(400 * attempt);
+      }
+    }
+    throw lastErr || new Error("yandex maps script failed");
+  }
+
+  async function loadLeaflet() {
+    loadCssOnce("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "data-spotmap-leaflet-css");
+    await loadScriptOnce(
+      "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+      "data-spotmap-leaflet-js"
+    );
+    if (!window.L) throw new Error("leaflet not available");
+    return window.L;
+  }
+
   async function refreshWindLayer() {
-    if (!map || !window.ymaps || !windLayerOn) {
-      if (windCollection) windCollection.removeAll();
+    if (mapEngine !== "yandex" || !map || !window.ymaps || !windLayerOn) {
+      if (windCollection && mapEngine === "yandex") windCollection.removeAll();
       return;
     }
     const bounds = map.getBounds();
@@ -619,7 +745,42 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     }, 350);
   }
 
+  function focusMapAt(lat, lng, minZoom = 12) {
+    if (!map || lat == null || lng == null) return;
+    if (mapEngine === "yandex") {
+      map.setCenter([lat, lng], Math.max(map.getZoom(), minZoom), { duration: 250 });
+      return;
+    }
+    if (mapEngine === "leaflet") {
+      map.setView([lat, lng], Math.max(map.getZoom(), minZoom), { animate: true });
+    }
+  }
+
+  function resetMapContainer() {
+    try {
+      if (mapEngine === "yandex" && map?.destroy) map.destroy();
+    } catch (_) {
+      /* ignore */
+    }
+    try {
+      if (mapEngine === "leaflet" && map?.remove) map.remove();
+    } catch (_) {
+      /* ignore */
+    }
+    map = null;
+    placemarks = null;
+    windCollection = null;
+    leafletLayerGroup = null;
+    pinLayout = null;
+    clusterLayout = null;
+    mapEngine = null;
+    const el = document.getElementById("map");
+    if (el) el.innerHTML = "";
+  }
+
   function createMap(ymaps) {
+    resetMapContainer();
+    mapEngine = "yandex";
     map = new ymaps.Map(
       "map",
       {
@@ -638,6 +799,10 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     windCollection = new ymaps.GeoObjectCollection();
     map.geoObjects.add(windCollection);
     map.events.add("boundschange", scheduleWindRefresh);
+    if (mapProviderNote) {
+      mapProviderNote.textContent =
+        "Картография: Яндекс · погода: MET Norway (CC BY 4.0)";
+    }
 
     pinLayout = ymaps.templateLayoutFactory.createClass(
       `<div class="spot-pin {% if properties.isActive %}is-active{% endif %}" style="--disc-color: $[properties.disciplineColor]">
@@ -677,6 +842,37 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     );
   }
 
+  async function createMapLeaflet() {
+    const L = await loadLeaflet();
+    resetMapContainer();
+    const el = document.getElementById("map");
+    if (!el) throw new Error("map container missing");
+    mapEngine = "leaflet";
+    map = L.map(el, {
+      center: RUSSIA_CENTER,
+      zoom: RUSSIA_ZOOM,
+      minZoom: 3,
+      maxZoom: 18,
+      worldCopyJump: true,
+    });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 18,
+    }).addTo(map);
+    leafletLayerGroup = L.layerGroup().addTo(map);
+    placemarks = null;
+    windCollection = null;
+    if (mapProviderNote) {
+      mapProviderNote.textContent =
+        "Картография: OpenStreetMap (запасной режим) · погода: MET Norway (CC BY 4.0)";
+    }
+    if (windLayerToggle) {
+      windLayerOn = false;
+      windLayerToggle.setAttribute("aria-pressed", "false");
+      windLayerToggle.title = "Слой ветра доступен только на Яндекс.Картах";
+    }
+  }
+
   function formatClusterCount(n) {
     if (n >= 9) return "9+";
     return String(n);
@@ -689,7 +885,25 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     renderInsightPanel();
   }
 
-  function renderPlaceCard(base, detail) {
+  function partnerOverlayHtml(partnerMeta) {
+    const contracts = partnerMeta?.contracts || [];
+    if (!contracts.length) return "";
+    const lines = contracts
+      .slice(0, 3)
+      .map((c) => {
+        const label = c.partner_status_label_ru || c.partner_status || "—";
+        const bind = c.is_binding ? "договор" : "ещё не договор";
+        return `<li><strong>${escapeHtml(label)}</strong> · ${escapeHtml(bind)}</li>`;
+      })
+      .join("");
+    return `<div class="partner-overlay" data-pin-kind-unchanged="true">
+      <p class="partner-overlay__title">Партнёрство ФВЛС</p>
+      <ul class="partner-overlay__list">${lines}</ul>
+      <p class="meta partner-overlay__note">Статус партнёрства ≠ pin на карте</p>
+    </div>`;
+  }
+
+  function renderPlaceCard(base, detail, partnerMeta) {
     if (!spotCard) return;
     const disciplines = detail?.disciplines || base.disciplines || [];
     // Prefer install facets + primary sports; hide noisy co-located duplicates in UI chips.
@@ -800,6 +1014,7 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
             spotName: detail?.name || base.name || "",
           })
         : "";
+    const partnerHtml = partnerOverlayHtml(partnerMeta);
     spotCard.hidden = false;
     spotCard.innerHTML = `
       <button type="button" class="close" aria-label="Закрыть">×</button>
@@ -810,6 +1025,7 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
         ${socialHtml}
       </div>
       ${draftNote}
+      ${partnerHtml}
       ${wxHtml}
       <div class="tags">${tags || ""}</div>
       <div class="cta-row">${leadHtml}${secondary.join("")}</div>
@@ -858,8 +1074,19 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
       const res = await fetch(`/v1/public/places/${encodeURIComponent(p.id)}?entity_type=${et}`);
       if (!res.ok) throw new Error(`place ${res.status}`);
       const detail = await res.json();
+      let partnerMeta = null;
+      try {
+        const q =
+          (p.entity_type || "spot") === "cable_installation"
+            ? `installation_id=${encodeURIComponent(p.id)}`
+            : `spot_id=${encodeURIComponent(detail.parent_spot_id || p.id)}`;
+        const pr = await fetch(`/v1/partners/by-entity?${q}`);
+        if (pr.ok) partnerMeta = await pr.json();
+      } catch (_partnerErr) {
+        partnerMeta = null;
+      }
       if (selectedPinId !== p.id) return;
-      renderPlaceCard(p, detail);
+      renderPlaceCard(p, detail, partnerMeta);
     } catch (_err) {
       if (selectedPinId !== p.id) return;
       renderPlaceCard(p, {
@@ -914,22 +1141,7 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     });
   }
 
-  function paintMap(fitBounds) {
-    if (!map || !placemarks || !window.ymaps) return;
-    const features = filteredFeatures();
-    emptyState.hidden = features.length > 0;
-    placemarks.removeAll();
-
-    renderStats({
-      ...mapMeta,
-      feature_count: features.length,
-    });
-
-    if (!features.length) {
-      setStatus("", true);
-      return;
-    }
-
+  function collectFeatureGroups(features) {
     const groups = new Map();
     features.forEach((feature) => {
       const coords = feature.geometry?.coordinates;
@@ -942,7 +1154,12 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push({ feature, lat, lng });
     });
+    return groups;
+  }
 
+  function paintMapYandex(groups, fitBounds) {
+    if (!map || !placemarks || !window.ymaps) return;
+    placemarks.removeAll();
     groups.forEach((items, key) => {
       const lat = items[0].lat;
       const lng = items[0].lng;
@@ -1010,32 +1227,157 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     });
 
     if (fitBounds) {
-      const bounds = placemarks.getBounds();
-      if (bounds) map.setBounds(bounds, { checkZoomRange: true, zoomMargin: 48 });
+      const regionBounds = regionViewportBounds();
+      if (regionBounds) {
+        map.setBounds(regionBounds, { checkZoomRange: true, zoomMargin: 24 });
+      } else {
+        const bounds = placemarks.getBounds();
+        if (bounds) map.setBounds(bounds, { checkZoomRange: true, zoomMargin: 48 });
+      }
     }
+  }
+
+  function paintMapLeaflet(groups, fitBounds) {
+    if (!map || !leafletLayerGroup || !window.L) return;
+    const L = window.L;
+    leafletLayerGroup.clearLayers();
+    const latLngs = [];
+
+    groups.forEach((items, key) => {
+      const lat = items[0].lat;
+      const lng = items[0].lng;
+      const count = items.length;
+      latLngs.push([lat, lng]);
+
+      if (count > 1) {
+        const names = items.map((it) => it.feature.properties?.name || "Spot").join(", ");
+        const active = selectedClusterKey === key ? " is-active" : "";
+        const icon = L.divIcon({
+          className: "leaflet-cluster-pin",
+          html: `<div class="spot-cluster${active}"><span class="spot-cluster-count">${escapeHtml(
+            formatClusterCount(count)
+          )}</span></div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
+        const mark = L.marker([lat, lng], { icon, title: `${count} клубов: ${names}` });
+        mark.on("click", () => {
+          selectedClusterKey = key;
+          selectedPinId = null;
+          openClusterCard(items, key);
+          paintMap(false);
+        });
+        leafletLayerGroup.addLayer(mark);
+        return;
+      }
+
+      const p = items[0].feature.properties || {};
+      const symbol = p.discipline_symbol || "disc-wakesurf";
+      const color = p.discipline_color || "#64748b";
+      const active = selectedPinId === p.id ? " is-active" : "";
+      const icon = L.divIcon({
+        className: "leaflet-spot-pin",
+        html: `<div class="spot-pin${active}" style="--disc-color:${escapeHtml(color)}">
+          <div class="pin-body"></div>
+          <div class="pin-face">${glyphSvg(symbol)}</div>
+        </div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+      const mark = L.marker([lat, lng], { icon, title: p.name || "Spot" });
+      mark.on("click", () => {
+        selectedPinId = p.id;
+        selectedClusterKey = null;
+        openSpotCard(p);
+        paintMap(false);
+      });
+      leafletLayerGroup.addLayer(mark);
+    });
+
+    if (fitBounds) {
+      const regionBounds = regionViewportBounds();
+      if (regionBounds) {
+        map.fitBounds(regionBounds, { padding: [24, 24], maxZoom: 11 });
+      } else if (latLngs.length) {
+        map.fitBounds(latLngs, { padding: [48, 48], maxZoom: 12 });
+      }
+    }
+  }
+
+  function paintMap(fitBounds) {
+    if (!map || !mapEngine) return;
+    const features = filteredFeatures();
+    if (emptyState) emptyState.hidden = features.length > 0;
+    if (mapError) mapError.hidden = true;
+
+    renderStats({
+      ...mapMeta,
+      feature_count: features.length,
+    });
+
+    if (!features.length) {
+      if (mapEngine === "yandex" && placemarks) placemarks.removeAll();
+      if (mapEngine === "leaflet" && leafletLayerGroup) leafletLayerGroup.clearLayers();
+      setStatus("", true);
+      return;
+    }
+
+    const groups = collectFeatureGroups(features);
+    if (mapEngine === "yandex") paintMapYandex(groups, fitBounds);
+    else if (mapEngine === "leaflet") paintMapLeaflet(groups, fitBounds);
+
     renderInsightPanel();
     setStatus("", true);
   }
 
+  function regionViewportBounds() {
+    const vb = regionMeta?.viewport_bbox;
+    if (!vb) return null;
+    return [
+      [vb.min_lat, vb.min_lng],
+      [vb.max_lat, vb.max_lng],
+    ];
+  }
+
+  function applyRegionMapLimits() {
+    const bounds = regionViewportBounds();
+    if (!map || !bounds) return;
+    if (mapEngine === "yandex" && map.options) {
+      map.options.set("restrictMapArea", bounds);
+      map.options.set("minZoom", 8);
+      map.setBounds(bounds, { checkZoomRange: true, zoomMargin: 24 });
+    } else if (mapEngine === "leaflet" && window.L) {
+      const L = window.L;
+      const llb = L.latLngBounds(bounds);
+      map.setMaxBounds(llb.pad(0.05));
+      map.setMinZoom(8);
+      map.fitBounds(llb, { padding: [24, 24], maxZoom: 11 });
+    }
+  }
+
   async function loadMapData() {
-    if (!map || !window.ymaps) return;
+    if (!map || !mapEngine) return;
     const qs = new URLSearchParams();
     qs.set(
       "include_staging",
       !EMBED_MODE && showStaging?.checked ? "true" : "false"
     );
+    if (MAP_REGION) qs.set("region", MAP_REGION);
     const res = await fetch(`/v1/map/points?${qs.toString()}`);
     if (!res.ok) throw new Error(`map ${res.status}`);
     const data = await res.json();
     allFeatures = data.features || [];
     mapMeta = data.meta || {};
+    regionMeta = mapMeta.region || null;
     if (Array.isArray(mapMeta.discipline_catalog) && mapMeta.discipline_catalog.length) {
       disciplineCatalog = mapMeta.discipline_catalog;
     }
     disciplineCounts = mapMeta.discipline_counts || {};
     filterAliases = mapMeta.filter_aliases || {};
     renderDisciplineFilters();
-    paintMap(true);
+    if (regionMeta?.restrict_pan) applyRegionMapLimits();
+    paintMap(!regionMeta);
+    if (regionMeta?.restrict_pan) applyRegionMapLimits();
     ownerAdmin?.refreshSpots();
   }
 
@@ -1141,48 +1483,108 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     ownerAdmin = initOwnerAdminModule();
   }
 
-  (async () => {
+  async function afterMapReady() {
+    // Map pins are critical; weather/queue must never surface as "карта не загрузилась".
+    await loadMapData();
+    fetch("/v1/weather/point?lat=55.75&lon=37.62")
+      .then((r) => r.json())
+      .then((wx) => formatWeatherStrip(wx))
+      .catch(() => {});
+    if (!EMBED_MODE) {
+      loadQueue().catch((err) =>
+        setStatus(`очередь модерации: ${err.message}`, false)
+      );
+    }
+  }
+
+  async function bootYandexMap(apiKey) {
+    const ymaps = await loadYmapsScript(apiKey);
+    createMap(ymaps);
+    hideMapOverlays();
+    await afterMapReady();
+  }
+
+  async function bootOsmFallback(reason) {
+    await createMapLeaflet();
+    hideMapOverlays();
+    setStatus(
+      reason
+        ? `Яндекс.Карты недоступны (${reason}) — OSM`
+        : "Запасная карта OpenStreetMap",
+      false
+    );
+    await afterMapReady();
+  }
+
+  async function bootMapApp() {
+    renderDisciplineFilters();
+    const [health, config] = await Promise.all([
+      fetch("/health").then((r) => r.json()),
+      fetch("/v1/config/public").then((r) => r.json()),
+    ]);
+    if (health.database !== "up") setStatus("БД недоступна", false);
+    if (config.club_manage) {
+      clubManageConfig = { ...clubManageConfig, ...config.club_manage };
+    }
+    if (config.weather?.wind_layer) {
+      formatWeatherStrip({
+        status: "unavailable",
+        wind_layer: config.weather.wind_layer,
+        water_status: "no_measurement",
+      });
+    }
+
+    lastMapsApiKey = (config.yandex_maps_api_key || "").trim();
+    if (!lastMapsApiKey) {
+      if (mapKeyHint) mapKeyHint.hidden = false;
+      if (emptyState) emptyState.hidden = true;
+      setStatus("нужен YANDEX_MAPS_API_KEY — можно OSM", false);
+      // Dev without key: still show spots on OSM.
+      try {
+        await bootOsmFallback("нет ключа Яндекс");
+      } catch (osmErr) {
+        showMapError(
+          `Нет ключа Яндекс.Карт, OSM тоже не поднялся: ${osmErr.message}`
+        );
+      }
+      if (!EMBED_MODE) await loadQueue().catch(() => {});
+      return;
+    }
+
+    if (mapKeyHint) mapKeyHint.hidden = true;
     try {
-      renderDisciplineFilters();
-      const [health, config] = await Promise.all([
-        fetch("/health").then((r) => r.json()),
-        fetch("/v1/config/public").then((r) => r.json()),
-      ]);
-      if (health.database !== "up") setStatus("БД недоступна", false);
-      if (config.club_manage) {
-        clubManageConfig = { ...clubManageConfig, ...config.club_manage };
-      }
-
-      const apiKey = (config.yandex_maps_api_key || "").trim();
-      if (!apiKey) {
-        mapKeyHint.hidden = false;
-        emptyState.hidden = true;
-        setStatus("нужен YANDEX_MAPS_API_KEY", false);
-        if (!EMBED_MODE) await loadQueue();
-        return;
-      }
-
-      mapKeyHint.hidden = true;
-      if (config.weather?.wind_layer) {
-        formatWeatherStrip({
-          status: "unavailable",
-          wind_layer: config.weather.wind_layer,
-          water_status: "no_measurement",
-        });
-      }
-      const ymaps = await loadYmapsScript(apiKey);
-      createMap(ymaps);
-      const jobs = [
-        loadMapData(),
-        fetch("/v1/weather/point?lat=55.75&lon=37.62")
-          .then((r) => r.json())
-          .then((wx) => formatWeatherStrip(wx))
-          .catch(() => {}),
-      ];
-      if (!EMBED_MODE) jobs.push(loadQueue());
-      await Promise.all(jobs);
+      await bootYandexMap(lastMapsApiKey);
     } catch (err) {
       setStatus(`не удалось загрузить: ${err.message}`, false);
-      emptyState.hidden = false;
+      showMapError(
+        `Яндекс.Карты не загрузились (${err.message}). Повторите попытку или откройте запасную карту OSM — пины спотов останутся.`
+      );
     }
-  })();
+  }
+
+  mapRetry?.addEventListener("click", () => {
+    hideMapOverlays();
+    setStatus("повторная загрузка Яндекс.Карт…", false);
+    bootYandexMap(lastMapsApiKey)
+      .then(() => setStatus("", true))
+      .catch((err) => {
+        setStatus(`не удалось загрузить: ${err.message}`, false);
+        showMapError(
+          `Повтор не помог (${err.message}). Проверьте сеть / HTTP-рефереры ключа Яндекс или откройте OSM.`
+        );
+      });
+  });
+  mapUseOsm?.addEventListener("click", () => {
+    hideMapOverlays();
+    bootOsmFallback("ручной выбор")
+      .then(() => {})
+      .catch((err) => {
+        setStatus(`OSM не загрузился: ${err.message}`, false);
+        showMapError(`Запасная карта OSM тоже не поднялась: ${err.message}`);
+      });
+  });
+
+  bootMapApp().catch((err) => {
+    setStatus(`не удалось загрузить: ${err.message}`, false);
+    showMapError(`Старт карты сорвался: ${err.message}`);
+  });

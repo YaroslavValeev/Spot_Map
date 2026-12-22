@@ -38,6 +38,14 @@ class Settings(BaseSettings):
     yandex_weather_tile_key: str = ""
     # Salt for hashing client IP on outbound booking clicks (not stored raw).
     booking_click_ip_salt: str = "spotmap-dev-only-change-me"
+    # Federation Partnership Registry API (ADR-007).
+    partnership_registry_enabled: bool = True
+    # Persist to federation_* tables (migration 005). False = in-memory only.
+    partnership_use_postgres: bool = True
+    # Optional economy canon webhook (empty = no outbound call).
+    economy_webhook_url: str = ""
+    # Event↔spot proposals API (M02). Shares postgres flag with partnership.
+    event_proposals_enabled: bool = True
 
 
 settings = Settings()

@@ -1,0 +1,19 @@
+{
+  "snapshot_at": "2026-11-22",
+  "regions_total": 89,
+  "regions_with_candidate": 56,
+  "regions_without_candidate": 33,
+  "curated_candidates": 114,
+  "unresolved_catalog_records": 58,
+  "search_tasks": 445,
+  "evidence_grades": {
+    "A": 76,
+    "B": 33,
+    "C": 5
+  },
+  "missing_coords": 113,
+  "approximate_user_marker_only": 1,
+  "publication_ready": 0,
+  "issues": [],
+  "note": "A/B/C source grade does not attest operating status; output is research staging."
+}

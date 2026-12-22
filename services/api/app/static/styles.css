@@ -54,7 +54,7 @@ body {
   backdrop-filter: blur(10px);
 }
 
-.brand { display: flex; align-items: center; gap: 0.75rem; min-width: 220px; }
+.brand { display: flex; align-items: center; gap: 0.75rem; min-width: 260px; }
 .brand-mark {
   width: 2.2rem; height: 2.2rem; border-radius: 0.7rem;
   background:
@@ -67,7 +67,9 @@ body {
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.03em;
-  font-size: 1.25rem;
+  font-size: 1.1rem;
+  line-height: 1.15;
+  white-space: nowrap;
   color: var(--water);
 }
 .brand-sub { margin: 0; color: var(--muted); font-size: 0.78rem; }
@@ -248,6 +250,32 @@ body {
 }
 .empty-text a { color: var(--accent); }
 .key-hint { top: auto; bottom: 1.2rem; border-color: rgba(240, 180, 41, 0.45); }
+.map-error { top: 50%; transform: translate(-50%, -50%); }
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.empty-reset--secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.leaflet-spot-pin {
+  background: transparent !important;
+  border: none !important;
+}
+.leaflet-spot-pin .spot-pin {
+  transform: translate(-50%, -100%);
+}
+.leaflet-cluster-pin {
+  background: transparent !important;
+  border: none !important;
+}
+.leaflet-cluster-pin .spot-cluster {
+  transform: translate(-50%, -50%);
+}
 .provider-note {
   margin: 0.75rem 0 0;
   color: var(--muted);
@@ -832,6 +860,27 @@ body {
   color: var(--water);
 }
 .spot-card .meta { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+.partner-overlay {
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border-left: 3px solid var(--water);
+  background: color-mix(in srgb, var(--water) 8%, transparent);
+}
+.partner-overlay__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.partner-overlay__list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.partner-overlay__note { margin-top: 0.3rem !important; }
 .spot-card .notes {
   margin: 0.65rem 0 0;
   color: var(--ink);

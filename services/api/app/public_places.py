@@ -231,7 +231,7 @@ def fetch_public_place(
         "route_url": _route_url(
             float(lat) if lat is not None else None,
             float(lng) if lng is not None else None,
-            place.get("name") or "SpotMap",
+            place.get("name") or "MyWave spot map",
         ),
         "spot_score": pending_spot_score(),
         "ratings": {

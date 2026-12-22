@@ -1,0 +1,600 @@
+{
+  "prod_pins": 159,
+  "local_published": 143,
+  "candidates": 114,
+  "present_on_map": 88,
+  "missing": 24,
+  "blocked": 2,
+  "missing_with_coords_in_pack": [],
+  "missing_grade_a": [
+    {
+      "name": "Wake и Вёсла — Вереск",
+      "region": "Ленинградская область",
+      "city": "Ильичево",
+      "mode": "реверсивная",
+      "url": "https://takeoffwake.ru/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Озеро Большое Симагинское",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "РЗН Wake Park",
+      "region": "Рязанская область",
+      "city": "Рязань",
+      "mode": "реверсивная",
+      "url": "https://www.rznwakepark.ru/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Район Борки",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "Залив Wake Park",
+      "region": "Чувашская Республика — Чувашия",
+      "city": "Чебоксары",
+      "mode": "реверсивная",
+      "url": "https://www.wakepulse.biz/wakepark?id=102",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Театральная наб., 1",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "ЗаАзяково Wake Park",
+      "region": "Республика Марий Эл",
+      "city": "д. Азяково",
+      "mode": "электротяга",
+      "url": "https://visit-mariel.ru/routs/sport/veyk-park-zaazyakovo/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "Ростов Вейк Парк",
+      "region": "Ростовская область",
+      "city": "Ростов-на-Дону",
+      "mode": "кольцевая; реверсивная",
+      "url": "https://rostovwakepark.ru/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Капустина 1/1а; 1 кольцо и 2 реверса по сайту",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "South Wake Park",
+      "region": "Краснодарский край",
+      "city": "Новотитаровская / Краснодар",
+      "mode": "кольцевая; реверсивная",
+      "url": "https://vertigosports.ru/projects",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Кольцо и 2 реверса по WakePulse",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "WAKE Park Екатеринбург",
+      "region": "Свердловская область",
+      "city": "Екатеринбург",
+      "mode": "реверсивная",
+      "url": "https://wakepark-ekb.ru/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Норильская 82",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "Дамба",
+      "region": "Челябинская область",
+      "city": "Челябинск",
+      "mode": "кольцевая; реверсивная",
+      "url": "https://chel.guide/objects/veyk-park-damba",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Большой переулок 11, Шершнёвское водохранилище; ЧР 2026",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "Wake Park На старте",
+      "region": "Новосибирская область",
+      "city": "Новосибирск",
+      "mode": "реверсивная",
+      "url": "https://wake.tb.ru/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "Буксир",
+      "region": "Республика Хакасия",
+      "city": "Абакан",
+      "mode": "реверсивная",
+      "url": "https://gc.khakassia.travel/razvlecheniya/vejk-park-buksir.html",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Городской парк культуры и отдыха",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "Курай Вейк Парк — Банное",
+      "region": "Республика Башкортостан",
+      "city": "Абзелиловский район",
+      "mode": "электротяга / уточнить",
+      "url": "https://wakepark-kurai.ru/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Банное, набережная 51",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "Супер Вейк Парк — Астрахань",
+      "region": "Астраханская область",
+      "city": "Астрахань",
+      "mode": "катер; вейксерф",
+      "url": "https://superwakepark.booknow.ru/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "Открыта страница внешней записи; подтверждение доступных слотов отдельно",
+      "operation_status": "Не подтверждена работа 2026"
+    },
+    {
+      "name": "Вейк-парк Пирогово",
+      "region": "Московская область",
+      "city": "Пирогово",
+      "mode": "реверсивная",
+      "url": "https://www.wakepirogovo.ru/",
+      "addr": "",
+      "lat": null,
+      "lon": null,
+      "details": "На сайте две реверсивные установки Pro H9",
+      "operation_status": "Не подтверждена работа 2026"
+    }
+  ],
+  "missing_grade_b": [
+    {
+      "name": "Позитив",
+      "region": "Ярославская область",
+      "city": "Ярославль",
+      "mode": "реверсивная",
+      "url": "https://www.wakepulse.biz/wakepark?id=61"
+    },
+    {
+      "name": "Озёрный край",
+      "region": "Тверская область",
+      "city": "Удомля",
+      "mode": "реверсивная",
+      "url": "https://www.wakepulse.biz/wakeparks-list"
+    },
+    {
+      "name": "Wake Park Белкино",
+      "region": "Ставропольский край",
+      "city": "Ставрополь",
+      "mode": "реверсивная",
+      "url": "https://actiongid.com/ru/listing-category/water/wake-revers/"
+    },
+    {
+      "name": "Gasfort Holiday Park",
+      "region": "Республика Крым",
+      "city": "район Гасфорта",
+      "mode": "кольцевая; реверсивная",
+      "url": "https://wakebase.ru/clubs"
+    },
+    {
+      "name": "Добрянка Wake Park",
+      "region": "Пермский край",
+      "city": "Добрянка",
+      "mode": "реверсивная",
+      "url": "https://perm.gdeprof.ru/wake-park"
+    },
+    {
+      "name": "Емельяновское озеро — вейк площадка",
+      "region": "Красноярский край",
+      "city": "Емельяново",
+      "mode": "электротяга",
+      "url": "https://www.redyarsk.ru/events/detail.php?id=17161"
+    },
+    {
+      "name": "Байкал Wake Park",
+      "region": "Иркутская область",
+      "city": "Шелехов / Иркутск",
+      "mode": "кольцевая; реверсивная",
+      "url": "https://www.wakepulse.biz/wakepark?id=49"
+    },
+    {
+      "name": "Kamchatka Wake Park",
+      "region": "Камчатский край",
+      "city": "Елизово",
+      "mode": "реверсивная",
+      "url": "https://actiongid.com/ru/listing-category/water/wake-revers/"
+    },
+    {
+      "name": "FUNWAKEPARK33",
+      "region": "Владимирская область",
+      "city": "Владимир / проверить",
+      "mode": "реверсивная или кольцевая — уточнить",
+      "url": "https://wakebase.ru/clubs"
+    },
+    {
+      "name": "Территория ветра",
+      "region": "Астраханская область",
+      "city": "Астрахань",
+      "mode": "реверсивная",
+      "url": "https://www.wakepulse.biz/wakepark?id=53"
+    },
+    {
+      "name": "Volga Wake Park",
+      "region": "Саратовская область",
+      "city": "Саратовский район",
+      "mode": "реверсивная",
+      "url": "https://goru.travel/place/volga-wake-park"
+    }
+  ],
+  "present": [
+    {
+      "name": "Wake Adventure",
+      "matched_as": "Wake Adventure"
+    },
+    {
+      "name": "Take Wake Konakovo",
+      "matched_as": "Take&Wake Konakovo"
+    },
+    {
+      "name": "Wake4You",
+      "matched_as": "Wake4You"
+    },
+    {
+      "name": "Wave Motion",
+      "matched_as": "Wave Motion"
+    },
+    {
+      "name": "DolWake",
+      "matched_as": "DolWake"
+    },
+    {
+      "name": "Горчухино — вейк-установка",
+      "matched_as": "Пляж Горчухино — вейк"
+    },
+    {
+      "name": "Kraskovo Wake Park",
+      "matched_as": "Kraskovo Wake Park"
+    },
+    {
+      "name": "WakeTime",
+      "matched_as": "WakeTime"
+    },
+    {
+      "name": "Wakers Club",
+      "matched_as": "Wakers Club"
+    },
+    {
+      "name": "Istrawake",
+      "matched_as": "IstraWake"
+    },
+    {
+      "name": "TeoWake",
+      "matched_as": "TeoWake"
+    },
+    {
+      "name": "Высокий полёт — Воздвиженское",
+      "matched_as": "Wake Park «Высокий полёт»"
+    },
+    {
+      "name": "Фристайл Wake Park",
+      "matched_as": "Вейк-парк «Фристайл»"
+    },
+    {
+      "name": "Moswake",
+      "matched_as": "Moswake"
+    },
+    {
+      "name": "Reverse Wake",
+      "matched_as": "Reverse Wake"
+    },
+    {
+      "name": "Jolie Wake Club",
+      "matched_as": "Jolie Wake Club"
+    },
+    {
+      "name": "WakeJump",
+      "matched_as": "WakeJump"
+    },
+    {
+      "name": "Мякинино Вейкпарк",
+      "matched_as": "Laguna — вейкпарк"
+    },
+    {
+      "name": "WAKEME Дубна",
+      "matched_as": "WAKEME Дубна"
+    },
+    {
+      "name": "Акватория Wake Division — Пирогово",
+      "matched_as": "Акватория Wake Division — Крокус"
+    },
+    {
+      "name": "Акватория Wake Division — Крокус",
+      "matched_as": "Акватория Wake Division — Крокус"
+    },
+    {
+      "name": "Строгино Wake Park",
+      "matched_as": "Строгино Wake Park"
+    },
+    {
+      "name": "ВО-Клуб",
+      "matched_as": "ВоКлуб"
+    },
+    {
+      "name": "Sunpark",
+      "matched_as": "Sunpark"
+    },
+    {
+      "name": "Kupchino Wake Park",
+      "matched_as": "Kupchino Wake Park"
+    },
+    {
+      "name": "Kingwinch — Кронштадт",
+      "matched_as": "Kingwinch — Золотая Долина"
+    },
+    {
+      "name": "Kingwinch — бассейн",
+      "matched_as": "WAKESTYLE — бассейн «Энигма»"
+    },
+    {
+      "name": "Humanoid Wake Park",
+      "matched_as": "Humanoid Wake Park"
+    },
+    {
+      "name": "Wake и Вёсла — Рощино",
+      "matched_as": "Wake и Вёсла — Рощино"
+    },
+    {
+      "name": "Wonderwake Park",
+      "matched_as": "Wonderwake Park"
+    },
+    {
+      "name": "Kingwinch — Мяглово",
+      "matched_as": "Kingwinch — Золотая Долина"
+    },
+    {
+      "name": "Kingwinch — Золотая Долина",
+      "matched_as": "Kingwinch — Золотая Долина"
+    },
+    {
+      "name": "ENSOPARK",
+      "matched_as": "Ensopark Wake"
+    },
+    {
+      "name": "Pskov Wake Park",
+      "matched_as": "Pskov Wake Park"
+    },
+    {
+      "name": "Aistovo Wake Park",
+      "matched_as": "Aistovo Wake Park"
+    },
+    {
+      "name": "Awesome Park",
+      "matched_as": "Awesome Park"
+    },
+    {
+      "name": "Парус 39 / Wake39",
+      "matched_as": "Парус 39 / Wake39"
+    },
+    {
+      "name": "WAKE48",
+      "matched_as": "WAKE48"
+    },
+    {
+      "name": "Unity",
+      "matched_as": "Unity"
+    },
+    {
+      "name": "Wake Bryansk",
+      "matched_as": "Wake Bryansk"
+    },
+    {
+      "name": "ВО-Клуб Калуга",
+      "matched_as": "ВоКлуб"
+    },
+    {
+      "name": "Slide Wake Park",
+      "matched_as": "Slide Wake Park"
+    },
+    {
+      "name": "Simple Wake Park",
+      "matched_as": "Simple Wake Park"
+    },
+    {
+      "name": "NA_VODNENIE",
+      "matched_as": "NA_VODNENIE"
+    },
+    {
+      "name": "Orel Wake Park",
+      "matched_as": "Orel Wake Park"
+    },
+    {
+      "name": "Port Wake Park",
+      "matched_as": "Port Wake Park"
+    },
+    {
+      "name": "Маёвка Wake Park",
+      "matched_as": "Вейк-парк Маёвка"
+    },
+    {
+      "name": "DaWinch",
+      "matched_as": "DaWinch Wake Park — Волгоград"
+    },
+    {
+      "name": "Остров — Сыктывкар",
+      "matched_as": "WakeParty — остров Русский"
+    },
+    {
+      "name": "ProVoda",
+      "matched_as": "ProVoda Благовещенск"
+    },
+    {
+      "name": "WakeKazan",
+      "matched_as": "WakeKazan"
+    },
+    {
+      "name": "Wake Almet",
+      "matched_as": "Wake Almet"
+    },
+    {
+      "name": "Tantrum eXtreme Park",
+      "matched_as": "Tantrum eXtreme Park"
+    },
+    {
+      "name": "Mera by Kingwinch",
+      "matched_as": "Mera by Kingwinch"
+    },
+    {
+      "name": "Magnetic Wake Park",
+      "matched_as": "Magnetic Wake Park"
+    },
+    {
+      "name": "Wake52",
+      "matched_as": "WAKE52"
+    },
+    {
+      "name": "Город Спорта",
+      "matched_as": "Школа водных видов спорта «Гагарин»"
+    },
+    {
+      "name": "Bord Sport / Лэйк Парк",
+      "matched_as": "Bord Sport / Лэйк Парк"
+    },
+    {
+      "name": "Спутник — Энигма Сура",
+      "matched_as": "WAKESTYLE — бассейн «Энигма»"
+    },
+    {
+      "name": "TORNADO Wake Park",
+      "matched_as": "TORNADO Wake Park"
+    },
+    {
+      "name": "Wake Park SnK",
+      "matched_as": "Wake Park SnK"
+    },
+    {
+      "name": "Спар-Вейкпарк",
+      "matched_as": "Laguna — вейкпарк"
+    },
+    {
+      "name": "Arena Wake",
+      "matched_as": "Arena Wake"
+    },
+    {
+      "name": "Surgut Wake Park",
+      "matched_as": "Surgut Wake Park"
+    },
+    {
+      "name": "Ramada X Park",
+      "matched_as": "Ramada X Park"
+    },
+    {
+      "name": "Wake Park Perm",
+      "matched_as": "Wake Park Perm"
+    },
+    {
+      "name": "WODA",
+      "matched_as": "WODA"
+    },
+    {
+      "name": "Wakepark Kuzbass",
+      "matched_as": "Aistovo Wake Park"
+    },
+    {
+      "name": "Wake Awake",
+      "matched_as": "Wake Awake"
+    },
+    {
+      "name": "Shark Wake Park",
+      "matched_as": "Shark Wake Park"
+    },
+    {
+      "name": "Bear Wake Park",
+      "matched_as": "Bear Wake Park"
+    },
+    {
+      "name": "RS Wake Park",
+      "matched_as": "RS Wake Park"
+    },
+    {
+      "name": "Wake Plaza",
+      "matched_as": "Wake Plaza"
+    },
+    {
+      "name": "ProVoda Благовещенск",
+      "matched_as": "ProVoda Благовещенск"
+    },
+    {
+      "name": "DaWinch Wake Park — Волгоград",
+      "matched_as": "DaWinch Wake Park — Волгоград"
+    },
+    {
+      "name": "Акватория Сенная курья — Томск",
+      "matched_as": "Акватория Wake Division — Крокус"
+    },
+    {
+      "name": "Вейк-парк Ямайка",
+      "matched_as": "Вейк-парк «Ямайка»"
+    },
+    {
+      "name": "WakeParkOmsk",
+      "matched_as": "WakeParkOmsk"
+    },
+    {
+      "name": "Сибирь — вейкпарк",
+      "matched_as": "Laguna — вейкпарк"
+    },
+    {
+      "name": "WakeParty — остров Русский",
+      "matched_as": "WakeParty — остров Русский"
+    },
+    {
+      "name": "Laguna — вейкпарк",
+      "matched_as": "Laguna — вейкпарк"
+    },
+    {
+      "name": "New Style Park",
+      "matched_as": "New Style Park"
+    },
+    {
+      "name": "HeyWake",
+      "matched_as": "HeyWake"
+    },
+    {
+      "name": "Вейкпарк68",
+      "matched_as": "Вейкпарк68"
+    },
+    {
+      "name": "Акватория лета Завидово",
+      "matched_as": "Акватория Wake Division — Крокус"
+    },
+    {
+      "name": "RA Wake Park",
+      "matched_as": "RA Wake Park"
+    },
+    {
+      "name": "ENSOPARK НН",
+      "matched_as": "Ensopark Wake"
+    },
+    {
+      "name": "Водный стадион Дубна",
+      "matched_as": "Водный стадион Дубна"
+    }
+  ]
+}

@@ -43,8 +43,8 @@ def weather_user_agent() -> str:
     """MET Norway requires identifiable UA with contact (CC BY / ToS)."""
     contact = (settings.weather_met_norway_contact or "").strip()
     if not contact:
-        contact = "SpotMap https://mywavewake.ru y.valeev@gmail.com"
-    return f"SpotMap/0.4 ({contact})"
+        contact = "MyWave spot map https://mywavewake.ru y.valeev@gmail.com"
+    return f"MyWave-spot-map/0.4 ({contact})"
 
 
 def wind_layer_status() -> dict[str, Any]:

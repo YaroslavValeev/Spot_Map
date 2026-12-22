@@ -149,13 +149,56 @@ def _normalize_selected(discipline: str | None, disciplines: list[str] | None) -
     return expand_filter_selection(selected)
 
 
+def _normalize_pin_name(value: str | None) -> str:
+    text = (value or "").lower().replace("ё", "е")
+    out = []
+    for ch in text:
+        if ch.isalnum() or ch.isspace():
+            out.append(ch)
+    return " ".join("".join(out).split())
+
+
+def names_likely_same_venue(a: str | None, b: str | None) -> bool:
+    """True when staging looks like a duplicate of an already published pin.
+
+    Different brands sharing a yacht-club GPS (Shore House etc.) must NOT be
+    suppressed — otherwise they disappear from the map after one neighbour
+    is promoted.
+    """
+    na = _normalize_pin_name(a)
+    nb = _normalize_pin_name(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    # Substring only for meaningful phrases (avoid "a" ⊂ "near brand").
+    shorter, longer = (na, nb) if len(na) <= len(nb) else (nb, na)
+    if len(shorter) >= 5 and shorter in longer:
+        return True
+    ta = {t for t in na.split() if len(t) >= 3}
+    tb = {t for t in nb.split() if len(t) >= 3}
+    if not ta or not tb:
+        return False
+    overlap = ta & tb
+    # Shared generic tokens alone are weak ("wake", "park", "club").
+    generic = {"wake", "park", "club", "spot", "surf", "вейк", "парк", "клуб", "спот"}
+    meaningful = overlap - generic
+    if meaningful:
+        return True
+    # High overlap of remaining tokens (e.g. "go wake" / "go wake park").
+    return len(overlap) >= 2 and len(overlap) / min(len(ta), len(tb)) >= 0.67
+
+
 def suppress_staging_near_verified(
     verified_rows: list[dict[str, Any]],
     staging_rows: list[dict[str, Any]],
     *,
     max_meters: float = 80.0,
 ) -> list[dict[str, Any]]:
-    """Hide staging approx pins that sit on top of an already published verified pin."""
+    """Hide staging approx pins that duplicate an already published verified pin.
+
+    Proximity alone is not enough: many operators share one pier/GPS listing.
+    """
     # Rough degrees→meters at Moscow latitude (~55.7N).
     lat_m = 111_320.0
     lng_m = 62_500.0
@@ -163,14 +206,18 @@ def suppress_staging_near_verified(
     for st in staging_rows:
         slat = float(st["lat"])
         slng = float(st["lng"])
-        too_close = False
+        st_name = st.get("name") or st.get("raw_name")
+        too_close_duplicate = False
         for vr in verified_rows:
             dlat = (slat - float(vr["lat"])) * lat_m
             dlng = (slng - float(vr["lng"])) * lng_m
-            if (dlat * dlat + dlng * dlng) ** 0.5 <= max_meters:
-                too_close = True
+            if (dlat * dlat + dlng * dlng) ** 0.5 > max_meters:
+                continue
+            vr_name = vr.get("name") or vr.get("raw_name")
+            if names_likely_same_venue(st_name, vr_name):
+                too_close_duplicate = True
                 break
-        if not too_close:
+        if not too_close_duplicate:
             kept.append(st)
     return kept
 

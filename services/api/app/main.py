@@ -33,7 +33,7 @@ from .wind_eval import evaluate_spot_rideability
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(
-    title="SpotMap API",
+    title="MyWave spot map API",
     version="0.2.0-sprint01",
     description=(
         "Map API + moderator staging tools. "
@@ -91,6 +91,7 @@ def public_config() -> dict:
         "default_zoom": 3,
         "attribution": "Яндекс.Карты",
         "embed_hosts": ["mywave", "fvls"],
+        "embed_regions": ["moscow_city"],
         "spot_score_ui": "pending",
         "weather": {
             "provider": settings.weather_provider,
@@ -101,6 +102,19 @@ def public_config() -> dict:
         "club_manage": {
             "moderator_telegram": "@MyWave23",
             "moderator_email": "y.valeev@gmail.com",
+        },
+        "partnership_registry": {
+            "enabled": bool(settings.partnership_registry_enabled),
+            "use_postgres": bool(settings.partnership_use_postgres),
+            "canon": "ADR-007",
+            "note": "federation_* tables; map pins unchanged",
+            "economy_webhook_configured": bool(
+                (settings.economy_webhook_url or "").strip()
+            ),
+        },
+        "event_proposals": {
+            "enabled": bool(settings.event_proposals_enabled),
+            "note": "M02 event↔spot; pending ≠ approved ≠ L2 linked",
         },
     }
 
@@ -315,6 +329,10 @@ def map_points(
         default=None,
         description="minLng,minLat,maxLng,maxLat (WGS84). Optional.",
     ),
+    region: str | None = Query(
+        default=None,
+        description="Operational region preset, e.g. moscow_city (Crocus/Myakinino included).",
+    ),
     discipline: str | None = Query(
         default=None,
         description="Legacy single filter alias (wakesurf, wakeboard_cable, ...).",
@@ -331,6 +349,11 @@ def map_points(
 ):
     """Verified published pins + optional staging approximate preview."""
     from .disciplines import SLUGS
+    from .regions import filter_rows_by_region, get_region, region_meta
+
+    region_slug = (region or "").strip().lower() or None
+    if region_slug and get_region(region_slug) is None:
+        raise HTTPException(status_code=400, detail=f"unknown region: {region_slug}")
 
     min_lng = min_lat = max_lng = max_lat = None
     if bbox:
@@ -386,6 +409,7 @@ def map_points(
                     limit=limit,
                 )
                 rows = merge_map_and_staging_rows(rows, staging_rows)
+            rows = filter_rows_by_region(rows, region_slug)
             stats = fetch_staging_stats(conn)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(
@@ -393,7 +417,11 @@ def map_points(
             detail=f"database unavailable: {type(exc).__name__}",
         ) from exc
 
-    return rows_to_geojson(rows, meta=stats)
+    meta = dict(stats)
+    rmeta = region_meta(region_slug)
+    if rmeta:
+        meta["region"] = rmeta
+    return rows_to_geojson(rows, meta=meta)
 
 
 @app.get("/v1/staging/stats")
@@ -534,18 +562,31 @@ def map_ui():
 
 
 @app.get("/embed")
-def embed_ui(host: str = Query(default="mywave")):
+def embed_ui(
+    host: str = Query(default="mywave"),
+    region: str | None = Query(
+        default=None,
+        description="Optional operational region, e.g. moscow_city",
+    ),
+):
     """Embeddable map UI (iframe). No moderator queue."""
+    from .regions import get_region
+
     embed = STATIC_DIR / "embed.html"
     if not embed.is_file():
         raise HTTPException(status_code=404, detail="embed UI not built")
     theme = host if host in {"mywave", "fvls"} else "mywave"
+    region_slug = (region or "").strip().lower() or None
+    if region_slug and get_region(region_slug) is None:
+        raise HTTPException(status_code=400, detail=f"unknown region: {region_slug}")
     response = FileResponse(embed)
     response.headers["Content-Security-Policy"] = (
         f"frame-ancestors {embed_frame_ancestors()};"
     )
     # Hint for static JS theme (also readable from query by the page itself).
     response.headers["X-SpotMap-Embed-Host"] = theme
+    if region_slug:
+        response.headers["X-SpotMap-Embed-Region"] = region_slug
     return response
 
 
@@ -572,6 +613,16 @@ async def embed_cors_headers(request: Request, call_next):
                 pass
     return response
 
+
+if settings.partnership_registry_enabled:
+    from .partnership.router import router as partnership_router
+
+    app.include_router(partnership_router)
+
+if settings.event_proposals_enabled:
+    from .event_proposals.router import router as event_proposals_router
+
+    app.include_router(event_proposals_router)
 
 if STATIC_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

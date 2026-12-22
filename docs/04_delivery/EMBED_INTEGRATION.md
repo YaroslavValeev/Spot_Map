@@ -34,7 +34,21 @@
 ></iframe>
 ```
 
-Локально: `http://127.0.0.1:18080/embed?host=mywave`
+Только Москва (город + Крокус/Мякинино по решению 22.11.2026):
+
+```html
+<iframe
+  src="https://SPOTMAP_HOST/embed?host=fvls&region=moscow_city"
+  style="width:100%;height:640px;border:0;border-radius:12px"
+  loading="lazy"
+  title="Карта спотов Москвы — SpotMap"
+></iframe>
+```
+
+API: `GET /v1/map/points?region=moscow_city&include_staging=false`
+
+Локально: `http://127.0.0.1:18080/embed?host=mywave`  
+Москва: `http://127.0.0.1:18080/embed?host=fvls&region=moscow_city`
 
 ## Allowlist
 

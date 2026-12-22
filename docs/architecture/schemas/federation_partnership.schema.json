@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mywavewake.ru/schemas/federation_partnership_v0.json",
+  "title": "FederationPartnershipRegistry_v0",
+  "description": "Draft shared contracts for FVLS infrastructure partnerships. Not production DB DDL.",
+  "definitions": {
+    "PartnerStatus": {
+      "type": "string",
+      "enum": [
+        "DISCOVERED",
+        "CONTACTED",
+        "NEGOTIATION",
+        "PRELIMINARY",
+        "CONTRACTED",
+        "ACTIVE",
+        "SUSPENDED",
+        "TERMINATED"
+      ]
+    },
+    "Organization": {
+      "type": "object",
+      "required": ["organization_id", "legal_name", "partner_status"],
+      "properties": {
+        "organization_id": { "type": "string", "format": "uuid" },
+        "legal_name": { "type": "string", "minLength": 1 },
+        "brand_name": { "type": ["string", "null"] },
+        "inn": { "type": ["string", "null"] },
+        "ogrn": { "type": ["string", "null"] },
+        "org_kind": {
+          "type": "string",
+          "enum": ["club_legal", "school", "university", "facility", "vendor", "other"]
+        },
+        "partner_status": { "$ref": "#/definitions/PartnerStatus" },
+        "spotmap_club_ids": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" }
+        }
+      }
+    },
+    "Contract": {
+      "type": "object",
+      "required": [
+        "contract_id",
+        "organization_id",
+        "partner_status",
+        "title",
+        "contract_type",
+        "valid_from"
+      ],
+      "properties": {
+        "contract_id": { "type": "string", "format": "uuid" },
+        "organization_id": { "type": "string", "format": "uuid" },
+        "partner_status": { "$ref": "#/definitions/PartnerStatus" },
+        "title": { "type": "string" },
+        "contract_type": {
+          "type": "string",
+          "enum": ["facility_access", "training_hours", "equipment", "mixed"]
+        },
+        "valid_from": { "type": "string", "format": "date" },
+        "valid_to": { "type": ["string", "null"], "format": "date" },
+        "preliminary_only": { "type": "boolean", "default": false },
+        "spot_ids": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" }
+        },
+        "club_ids": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" }
+        },
+        "installation_ids": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" }
+        },
+        "boat_ids": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" }
+        },
+        "federation_calendar_event_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "partner_status": { "const": "ACTIVE" } }
+          },
+          "then": {
+            "not": {
+              "properties": { "preliminary_only": { "const": true } }
+            }
+          }
+        }
+      ]
+    },
+    "CapacityPool": {
+      "type": "object",
+      "required": ["capacity_id", "contract_id", "unit"],
+      "properties": {
+        "capacity_id": { "type": "string", "format": "uuid" },
+        "contract_id": { "type": "string", "format": "uuid" },
+        "unit": {
+          "type": "string",
+          "enum": ["hour", "session", "lane_hour", "boat_hour", "installation_hour"]
+        },
+        "discipline_slugs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "quantity_limit": { "type": ["number", "null"] },
+        "period": {
+          "type": "string",
+          "enum": ["week", "month", "season", "contract"]
+        },
+        "tariff": { "type": ["object", "null"] }
+      }
+    },
+    "UsageLedgerEntry": {
+      "type": "object",
+      "required": ["usage_id", "contract_id"],
+      "properties": {
+        "usage_id": { "type": "string", "format": "uuid" },
+        "contract_id": { "type": "string", "format": "uuid" },
+        "capacity_id": { "type": ["string", "null"], "format": "uuid" },
+        "booked_qty": { "type": ["number", "null"] },
+        "used_qty": { "type": ["number", "null"] },
+        "period_start": { "type": ["string", "null"], "format": "date-time" },
+        "period_end": { "type": ["string", "null"], "format": "date-time" },
+        "federation_event_id": { "type": ["string", "null"] },
+        "economy_exported": { "type": "boolean", "default": false }
+      },
+      "description": "booked_qty and used_qty are independent; null means unknown, not zero."
+    }
+  }
+}

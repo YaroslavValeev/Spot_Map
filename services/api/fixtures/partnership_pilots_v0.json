@@ -1,0 +1,169 @@
+{
+  "version": "v0",
+  "synthetic": true,
+  "note": "Пилотные карточки партнёрства ФВЛС Москва. Не считать CONTRACTED без реального договора. Spot IDs где известны — из SpotMap; иначе null scope.",
+  "pilots": [
+    {
+      "organization": {
+        "legal_name": "Sport Station (пилот партнёрства)",
+        "brand_name": "Sport Station",
+        "org_kind": "club_legal",
+        "partner_status": "NEGOTIATION",
+        "notes": "P0 сценарий: катерный клуб / сеты. synthetic_pilot"
+      },
+      "contract": {
+        "title": "ФВЛС Москва ↔ Sport Station — переговоры по часам (пилот)",
+        "contract_type": "training_hours",
+        "partner_status": "NEGOTIATION",
+        "valid_from": "2026-12-15",
+        "valid_to": "2027-12-31",
+        "preliminary_only": false,
+        "spot_ids": ["33f741d6-4872-4429-be12-e0c6b93f5ac1"],
+        "club_ids": [],
+        "federation_calendar_event_ids": [],
+        "notes": "Нет подписанного договора. Статус NEGOTIATION. SpotMap SportStation pin linked."
+      },
+      "capacities": [
+        {
+          "unit": "boat_hour",
+          "discipline_slugs": ["wakesurf", "wakeboard_boat", "wakeskim"],
+          "quantity_limit": null,
+          "period": "month",
+          "tariff": null,
+          "resource_label": "катерные часы (лимит не задан — missing≠0)"
+        }
+      ],
+      "safety_docs": [
+        {
+          "spot_id": "33f741d6-4872-4429-be12-e0c6b93f5ac1",
+          "document_kind": "rules",
+          "verification_status": "missing",
+          "label": "Правила акватории — ожидает документ"
+        }
+      ]
+    },
+    {
+      "organization": {
+        "legal_name": "РГУФК — бассейн (пилот партнёрства)",
+        "brand_name": "Бассейн РГУФК",
+        "org_kind": "university",
+        "partner_status": "PRELIMINARY",
+        "notes": "P0 сценарий: межсезон / бассейн. synthetic_pilot"
+      },
+      "contract": {
+        "title": "ФВЛС Москва ↔ РГУФК бассейн — предварительная договорённость (пилот)",
+        "contract_type": "facility_access",
+        "partner_status": "PRELIMINARY",
+        "valid_from": "2026-12-15",
+        "valid_to": "2027-04-30",
+        "preliminary_only": true,
+        "spot_ids": [],
+        "federation_calendar_event_ids": [],
+        "notes": "PRELIMINARY ≠ CONTRACTED. Дорожки/часы — capacity draft."
+      },
+      "capacities": [
+        {
+          "unit": "lane_hour",
+          "discipline_slugs": ["waterski_slalom", "waterski_tricks"],
+          "quantity_limit": null,
+          "period": "season",
+          "resource_label": "дорожка (лимит TBD)"
+        }
+      ],
+      "safety_docs": [
+        {
+          "document_kind": "insurance",
+          "verification_status": "missing",
+          "label": "Страхование объекта — не подтверждено"
+        },
+        {
+          "document_kind": "act",
+          "verification_status": "missing",
+          "label": "Акт допуска — не подтверждено"
+        }
+      ]
+    },
+    {
+      "organization": {
+        "legal_name": "Оператор электротяги (пилот — WAKESTYLE / Энигма кластер)",
+        "brand_name": "WAKESTYLE pool / cable cluster",
+        "org_kind": "facility",
+        "partner_status": "CONTACTED",
+        "notes": "P0: площадки с электротягой. Карта ≠ договор. synthetic_pilot"
+      },
+      "contract": {
+        "title": "ФВЛС Москва ↔ электротяга (контакт установлен, пилот)",
+        "contract_type": "facility_access",
+        "partner_status": "CONTACTED",
+        "valid_from": "2026-12-15",
+        "valid_to": null,
+        "preliminary_only": false,
+        "spot_ids": [],
+        "installation_ids": ["bcd918af-cba7-4c65-a2dc-729f565cabd2"],
+        "notes": "Scope hint: WAKESTYLE бассейн «Энигма» installation на карте. Партнёрский договор отдельно."
+      },
+      "capacities": [
+        {
+          "unit": "installation_hour",
+          "discipline_slugs": ["wakeboard_cable", "cable_pool", "cable_reverse"],
+          "quantity_limit": null,
+          "period": "month",
+          "resource_label": "часы лебёдки"
+        }
+      ],
+      "safety_docs": [
+        {
+          "installation_id": "bcd918af-cba7-4c65-a2dc-729f565cabd2",
+          "document_kind": "inspection",
+          "verification_status": "missing",
+          "label": "Инспекция электротяги — missing"
+        }
+      ]
+    },
+    {
+      "organization": {
+        "legal_name": "Loaded / Аксаково (пилот катерной площадки)",
+        "brand_name": "Аксаково · Loaded р. Уча",
+        "org_kind": "club_legal",
+        "partner_status": "DISCOVERED",
+        "notes": "P0 катерный спот уже на карте SpotMap; партнёрство Федерации отдельно. synthetic_pilot"
+      },
+      "contract": {
+        "title": "ФВЛС Москва ↔ Loaded Аксаково — обнаружено (пилот)",
+        "contract_type": "training_hours",
+        "partner_status": "DISCOVERED",
+        "valid_from": "2026-12-15",
+        "valid_to": null,
+        "preliminary_only": false,
+        "spot_ids": ["7f20283a-7ef8-43f6-aa37-046447fcefe8"],
+        "federation_calendar_event_ids": ["M02"],
+        "notes": "spot confirmed on map; contract NOT signed. M02 calendar hint only."
+      },
+      "capacities": [
+        {
+          "unit": "boat_hour",
+          "discipline_slugs": [
+            "waterski_slalom",
+            "waterski_tricks",
+            "wakeboard_boat",
+            "wakesurf",
+            "wakeskim",
+            "wakesurf_longboard",
+            "wakefoil"
+          ],
+          "quantity_limit": null,
+          "period": "season",
+          "resource_label": "катерные часы Аксаково"
+        }
+      ],
+      "safety_docs": [
+        {
+          "spot_id": "7f20283a-7ef8-43f6-aa37-046447fcefe8",
+          "document_kind": "rules",
+          "verification_status": "missing",
+          "label": "Safety pack — missing"
+        }
+      ]
+    }
+  ]
+}
