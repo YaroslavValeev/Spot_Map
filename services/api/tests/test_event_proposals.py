@@ -60,14 +60,42 @@ class EventProposalTests(unittest.TestCase):
         with self.assertRaises(EventProposalError):
             self.store.create(EventSpotProposalIn(event_code="M02", spot_id=AKSAKOVO))
 
+    def test_public_links_hide_pending(self):
+        from app.event_proposals.router import public_link_payload
+
+        pending = self.store.create(
+            EventSpotProposalIn(event_code="M02", spot_id=AKSAKOVO)
+        )
+        self.assertFalse(pending.l2_signal_allowed)
+        approved = self.store.create(
+            EventSpotProposalIn(
+                event_code="M99",
+                spot_id=UUID("33f741d6-4872-4429-be12-e0c6b93f5ac1"),
+            )
+        )
+        approved = self.store.decide(
+            approved.proposal_id,
+            EventSpotDecideIn(decision="approved", actor="owner", approve=True),
+        )
+        payload = public_link_payload(approved)
+        self.assertEqual(payload["event_code"], "M99")
+        self.assertTrue(payload["l2_signal_allowed"])
+        approved_rows = self.store.list(status="approved")
+        self.assertEqual(len(approved_rows), 1)
+        self.assertEqual(approved_rows[0].event_code, "M99")
+        pending_rows = self.store.list(status="pending")
+        self.assertEqual(len(pending_rows), 1)
+
 
 class ApiImportSmoke(unittest.TestCase):
     def test_router_importable(self):
-        from app.event_proposals.router import router
+        from app.event_proposals.router import public_router, router
 
         paths = {getattr(r, "path", None) for r in router.routes}
         self.assertIn("/v1/proposals/health", paths)
         self.assertIn("/v1/proposals", paths)
+        public_paths = {getattr(r, "path", None) for r in public_router.routes}
+        self.assertIn("/v1/public/event-spot-links", public_paths)
 
 
 if __name__ == "__main__":

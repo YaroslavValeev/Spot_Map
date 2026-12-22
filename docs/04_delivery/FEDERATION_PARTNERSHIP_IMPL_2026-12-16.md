@@ -58,5 +58,5 @@ Prod: `curl http://127.0.0.1:18081/v1/partners/health`
 ## Ещё только у владельца
 
 - Human approve реальных договоров (не synthetic pilots)
-- Human approve M02 → сигнал L2
 - Боевой URL economy canon
+- Календарный deep-link M02 — команда календаря (SpotMap L2 уже approved)

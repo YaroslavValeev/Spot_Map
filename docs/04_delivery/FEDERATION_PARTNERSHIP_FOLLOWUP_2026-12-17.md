@@ -1,27 +1,27 @@
-# Partnership / M02 follow-up (2026-12-17)
+# Partnership / M02 follow-up
 
-Владелец: «Выполняйте всё что в ваших силах».
+Обновлено: 2026-12-22
 
-## Сделано в этом проходе
+## Сделано
 
 | Компонент | Путь / endpoint |
 |---|---|
-| Event↔spot proposal API | `/v1/proposals` (+ health, decide) |
-| M02 fixture (pending) | `services/api/fixtures/event_proposals_m02_v0.json` |
-| SQL | `database/migrations/006_event_spot_proposals.sql` |
-| Partner overlay (read-only) | `GET /v1/partners/by-entity` |
-| UI карточки | `static/app.js` + `styles.css` — блок «Партнёрство ФВЛС», pin_kind не меняется |
-| Economy webhook stub | `ECONOMY_WEBHOOK_URL` (пусто = no-op); вызов после guarded export |
+| Partnership Registry | `/v1/partners/*` Postgres, migration 005 |
+| Event↔spot proposal API | `/v1/proposals` (+ health, decide), migration 006 |
+| Public L2 links | `GET /v1/public/event-spot-links` |
+| Partner overlay | карточка, pin_kind не меняется |
+| Event L2 overlay | карточка: «Связь с календарём ФВЛС» только для approved |
+| Economy webhook stub | `ECONOMY_WEBHOOK_URL` (пусто = no-op) |
 
-## Жёсткие границы (не нарушены)
+## Факт prod 2026-12-22
 
-- M02 остаётся **pending** до human `approve=true` → сигнала `SpotMap L2 linked` **нет**.
+- M02 proposal `6bc46b94-…` **approved** → сигнал `SpotMap L2 linked` разрешён.
 - Пилоты partnership **не** CONTRACTED/ACTIVE.
-- Карта ≠ договор; overlay отдельно от pin.
+- Карта ≠ договор; event link ≠ договор.
 
-## Ещё только у владельца
+## Ещё только у владельца / календаря
 
-- Human approve M02 (`POST /v1/proposals/{id}/decide` с `approve=true`)
+- Команда календаря: поставить deep-link M02 (handoff: `M02_CALENDAR_L2_HANDOFF_2026-12-22.md`)
 - Human approve реальных договоров Федерации
-- Задать боевой `ECONOMY_WEBHOOK_URL` когда economy canon готов
-- Git commit/push локальных изменений (по явной команде)
+- Боевой `ECONOMY_WEBHOOK_URL`
+- Git commit/push новых правок — по явной команде

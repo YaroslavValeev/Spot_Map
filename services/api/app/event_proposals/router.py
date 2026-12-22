@@ -11,6 +11,7 @@ from .models import EventSpotDecideIn, EventSpotProposalIn
 from .store import EventProposalError, get_store
 
 router = APIRouter(prefix="/v1/proposals", tags=["event-spot-proposals"])
+public_router = APIRouter(prefix="/v1/public", tags=["event-spot-links-public"])
 
 
 def _require_token(token: str | None) -> None:
@@ -83,6 +84,43 @@ def create_proposal(
     except EventProposalError as exc:
         raise HTTPException(400, detail=str(exc)) from exc
     return _dump(p)
+
+
+def public_link_payload(p) -> dict:
+    """Calendar-safe approved link. Pending proposals are never included here."""
+    return {
+        "proposal_id": str(p.proposal_id),
+        "event_code": p.event_code,
+        "event_start": p.event_start.isoformat() if p.event_start else None,
+        "event_end": p.event_end.isoformat() if p.event_end else None,
+        "spot_id": str(p.spot_id),
+        "public_label": p.public_label,
+        "approved_at": p.approved_at.isoformat() if p.approved_at else None,
+        "l2_signal_allowed": True,
+        "spot_card_path": f"/v1/public/places/{p.spot_id}?entity_type=spot",
+        "map_url": "https://map.mywavewake.ru/",
+    }
+
+
+@public_router.get("/event-spot-links")
+def public_event_spot_links(
+    event_code: str | None = Query(default=None),
+    spot_id: UUID | None = Query(default=None),
+) -> dict:
+    """Read-only approved event↔spot links for calendar consumers. Pending is hidden."""
+    rows = get_store().list(status="approved", event_code=event_code, spot_id=spot_id)
+    links = [public_link_payload(p) for p in rows if p.l2_signal_allowed]
+    return {
+        "ok": True,
+        "l2_signal": "SpotMap L2 linked" if links else None,
+        "count": len(links),
+        "links": links,
+        "rules": {
+            "pending_is_hidden": True,
+            "map_presence_is_not_l2": True,
+            "deep_link_owned_by_calendar": True,
+        },
+    }
 
 
 @router.post("/{proposal_id}/decide")

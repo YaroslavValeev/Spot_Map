@@ -115,6 +115,7 @@ def public_config() -> dict:
         "event_proposals": {
             "enabled": bool(settings.event_proposals_enabled),
             "note": "M02 event↔spot; pending ≠ approved ≠ L2 linked",
+            "public_links": "/v1/public/event-spot-links",
         },
     }
 
@@ -620,9 +621,11 @@ if settings.partnership_registry_enabled:
     app.include_router(partnership_router)
 
 if settings.event_proposals_enabled:
+    from .event_proposals.router import public_router as event_public_router
     from .event_proposals.router import router as event_proposals_router
 
     app.include_router(event_proposals_router)
+    app.include_router(event_public_router)
 
 if STATIC_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

@@ -31,6 +31,6 @@
 5. Migration `005` **applied on prod** + partnership API deployed (Postgres store).
 
 Ещё нужно:
-- UI статусов на карте (не pin_kind)
 - Реальные human approve договоров
 - Economy canon webhook
+- Календарный deep-link M02 (SpotMap L2 approved 2026-12-20)

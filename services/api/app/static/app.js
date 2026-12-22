@@ -903,7 +903,29 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
     </div>`;
   }
 
-  function renderPlaceCard(base, detail, partnerMeta) {
+  function eventLinkOverlayHtml(eventMeta) {
+    const links = eventMeta?.links || [];
+    if (!links.length) return "";
+    const lines = links
+      .slice(0, 3)
+      .map((link) => {
+        const dates =
+          link.event_start && link.event_end
+            ? `${link.event_start}–${link.event_end}`
+            : link.event_start || "";
+        return `<li><strong>${escapeHtml(link.event_code || "event")}</strong>${
+          dates ? ` · ${escapeHtml(dates)}` : ""
+        }</li>`;
+      })
+      .join("");
+    return `<div class="event-link-overlay" data-l2="true">
+      <p class="event-link-overlay__title">Связь с календарём ФВЛС</p>
+      <ul class="event-link-overlay__list">${lines}</ul>
+      <p class="meta event-link-overlay__note">SpotMap L2 linked · не договор партнёрства</p>
+    </div>`;
+  }
+
+  function renderPlaceCard(base, detail, partnerMeta, eventMeta) {
     if (!spotCard) return;
     const disciplines = detail?.disciplines || base.disciplines || [];
     // Prefer install facets + primary sports; hide noisy co-located duplicates in UI chips.
@@ -1015,6 +1037,7 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
           })
         : "";
     const partnerHtml = partnerOverlayHtml(partnerMeta);
+    const eventHtml = eventLinkOverlayHtml(eventMeta);
     spotCard.hidden = false;
     spotCard.innerHTML = `
       <button type="button" class="close" aria-label="Закрыть">×</button>
@@ -1025,6 +1048,7 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
         ${socialHtml}
       </div>
       ${draftNote}
+      ${eventHtml}
       ${partnerHtml}
       ${wxHtml}
       <div class="tags">${tags || ""}</div>
@@ -1043,6 +1067,9 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
 
   async function openSpotCard(p) {
     if (!spotCard) return;
+    // Search/omnibox must mark selection; otherwise detail fetch is dropped.
+    selectedPinId = p.id;
+    selectedClusterKey = null;
     // Staging pins: local card only (not published passport).
     if (p.pin_kind === "staging_approximate") {
       renderPlaceCard(p, {
@@ -1075,6 +1102,7 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
       if (!res.ok) throw new Error(`place ${res.status}`);
       const detail = await res.json();
       let partnerMeta = null;
+      let eventMeta = null;
       try {
         const q =
           (p.entity_type || "spot") === "cable_installation"
@@ -1085,8 +1113,15 @@ import { createOwnerAdmin } from "./modules/owner-admin.js";
       } catch (_partnerErr) {
         partnerMeta = null;
       }
+      try {
+        const spotForEvent = encodeURIComponent(detail.parent_spot_id || p.id);
+        const er = await fetch(`/v1/public/event-spot-links?spot_id=${spotForEvent}`);
+        if (er.ok) eventMeta = await er.json();
+      } catch (_eventErr) {
+        eventMeta = null;
+      }
       if (selectedPinId !== p.id) return;
-      renderPlaceCard(p, detail, partnerMeta);
+      renderPlaceCard(p, detail, partnerMeta, eventMeta);
     } catch (_err) {
       if (selectedPinId !== p.id) return;
       renderPlaceCard(p, {
