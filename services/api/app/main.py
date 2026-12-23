@@ -29,6 +29,7 @@ from .moderation import (
 from .public_places import fetch_public_place
 from .weather import attach_water_observation, forecast_point, wind_grid, wind_layer_status
 from .wind_eval import evaluate_spot_rideability
+from .fvls_internal import router as fvls_internal_router
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -40,6 +41,7 @@ app = FastAPI(
         "Pins require publication_status=published and geo_status=verified."
     ),
 )
+app.include_router(fvls_internal_router)
 
 
 class PromoteGeoBody(BaseModel):
