@@ -1075,3 +1075,280 @@ body.host-fvls {
   .insight-facts,
   .insight-steps { display: none; }
 }
+
+/* FVLS public mobile presentation — scoped to the map shell.
+   The provider canvas, marker sizes/colors, DOM and handlers are unchanged. */
+.shell--map-first {
+  --bg: #faf7f2;
+  --panel: #ffffff;
+  --ink: #172b40;
+  --muted: #526473;
+  --water: #172b40;
+  --line: #d7dde0;
+  --shadow: 0 8px 28px rgba(23, 43, 64, .12);
+  background: var(--bg);
+  min-height: 100%;
+  grid-template-rows: auto minmax(320px, 1fr);
+}
+.shell--map-first :is(.top, .map-wrap, .omnibox) { min-width: 0; }
+.shell--map-first .top {
+  gap: .5rem .75rem;
+  flex-wrap: wrap;
+  padding: .75rem 1rem;
+  background: var(--panel);
+  backdrop-filter: none;
+}
+.shell--map-first .brand { min-width: 0; gap: .5rem; }
+.shell--map-first .brand-mark { flex: 0 0 2.2rem; }
+.shell--map-first .brand-name { font-size: 1.25rem; line-height: 1.15; }
+.shell--map-first .brand-sub { line-height: 1.3; }
+.shell--map-first .omnibox { min-width: min(12rem, 100%); }
+.shell--map-first .omnibox-field {
+  min-height: 44px;
+  padding: 2px .35rem 2px .55rem;
+  border-radius: 16px;
+}
+.shell--map-first .omnibox-field:focus-within {
+  border-color: #172b40;
+  box-shadow: 0 0 0 2px rgba(23, 43, 64, .16);
+}
+.shell--map-first .omnibox-input-wrap { min-width: 0; }
+.shell--map-first .omnibox-input-wrap input {
+  min-height: 44px;
+  min-width: 0;
+  font-size: 1rem;
+  padding: .35rem .25rem;
+}
+.shell--map-first .omnibox-chip {
+  max-width: 100%;
+  min-width: 0;
+  border-color: #172b40;
+  border-width: 1px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 0 0 0 .75rem;
+}
+.shell--map-first .omnibox-chip span {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.shell--map-first :is(.omnibox-chip button, .omnibox-clear) {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.15rem;
+  opacity: 1;
+}
+.shell--map-first .omnibox-suggest {
+  border-radius: 16px;
+  padding: .5rem;
+  overscroll-behavior: contain;
+}
+.shell--map-first .omnibox-item { min-height: 44px; font-size: .95rem; }
+.shell--map-first .omnibox-item :is(.name b, .name small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+.shell--map-first .omnibox-item.is-active {
+  outline: 2px solid #172b40;
+  outline-offset: -2px;
+}
+.shell--map-first .header-weather { gap: .35rem .75rem; font-size: .82rem; }
+.shell--map-first .header-weather span { overflow-wrap: anywhere; }
+.shell--map-first :is(.wind-toggle, .owner-open, .more-menu > summary) {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  font-size: .875rem;
+}
+.shell--map-first .wind-toggle[aria-pressed="true"] {
+  background: #e1f2f0;
+  border-color: #172b40;
+  box-shadow: inset 0 0 0 1px #172b40;
+  color: #172b40;
+}
+.shell--map-first .more-menu-panel {
+  width: min(320px, calc(100vw - 32px));
+  max-height: min(60dvh, 520px);
+  overscroll-behavior: contain;
+}
+.shell--map-first .more-menu-panel .toggle { min-height: 44px; }
+.shell--map-first #kindFilter { min-height: 44px; min-width: 0; max-width: 100%; }
+.shell--map-first .status-pill {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shell--map-first .status-pill.bad { color: #9c3e22; }
+.shell--map-first .tag-ok { color: #12665e; border-color: #95b9ac; }
+.shell--map-first .tag-warn { color: #754517; border-color: #d6ae84; }
+.shell--map-first .map-wrap { min-height: 320px; }
+.shell--map-first #map { background: #e4eceb; }
+.shell--map-first .empty-state { border-radius: 18px; }
+.shell--map-first .empty-reset { min-height: 44px; }
+.shell--map-first .spot-card {
+  /* Gap below leaves SDK copyright/attribution uncovered. No new drawer. */
+  bottom: max(32px, env(safe-area-inset-bottom, 0px));
+  width: min(400px, calc(100% - 2rem));
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 1rem 1rem 1.25rem;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
+}
+.shell--map-first .spot-card h3 {
+  padding-right: 0;
+  margin: 0 0 .65rem;
+  font-size: 1.5rem;
+  line-height: 1.22;
+  letter-spacing: -.025em;
+}
+.shell--map-first .spot-card .close {
+  position: sticky;
+  top: 0;
+  right: auto;
+  z-index: 2;
+  float: right;
+  margin: -.25rem -.25rem .3rem .5rem;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: #172b40;
+  font-size: 1.4rem;
+}
+.shell--map-first .spot-card :is(.meta, .notes) {
+  font-size: .95rem;
+  line-height: 1.5;
+}
+.shell--map-first .card-head-meta { gap: .5rem; }
+.shell--map-first .card-route {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-self: start;
+  padding: .4rem 0;
+  font-size: .95rem;
+  border-bottom: none;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.shell--map-first .card-route:hover { color: #172b40; }
+.shell--map-first .card-social { gap: .5rem; }
+.shell--map-first .social-icon {
+  width: 44px;
+  height: 44px;
+  color: #12608f;
+}
+.shell--map-first .score-block {
+  margin-top: .75rem;
+  border-radius: 16px;
+  padding: .75rem;
+}
+.shell--map-first .score-label { font-size: .8rem; font-weight: 600; }
+.shell--map-first .score-value { font-variant-numeric: tabular-nums; }
+.shell--map-first .spot-card .tags { gap: .5rem; margin-top: .75rem; }
+.shell--map-first .spot-card .chip-tag {
+  font-size: .875rem;
+  line-height: 1.35;
+  border-radius: 999px;
+  padding: .32rem .65rem;
+}
+.shell--map-first .cta-row { gap: .5rem; }
+.shell--map-first .cta-primary {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 16px;
+  background: #172b40;
+  color: #fff;
+  text-align: center;
+  font-size: 1rem;
+}
+.shell--map-first .cta-secondary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 14px;
+  font-size: .95rem;
+}
+.shell--map-first .card-owner-link {
+  min-height: 44px;
+}
+.shell--map-first .cluster-item {
+  min-height: 44px;
+  font-size: .95rem;
+  border-radius: 12px;
+  padding: .7rem;
+}
+.shell--map-first .cluster-item-meta { font-size: .85rem; }
+.shell--map-first :is(button, a, input, select, summary):focus-visible {
+  outline: 2px solid #172b40;
+  outline-offset: 2px;
+}
+@media (max-width: 860px) {
+  .shell--map-first {
+    height: 100dvh;
+    grid-template-rows: auto minmax(320px, 1fr);
+  }
+  .shell--map-first .top { padding: .5rem 1rem; gap: .5rem; }
+  .shell--map-first .brand {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+  .shell--map-first .brand-mark { width: 28px; height: 28px; flex-basis: 28px; border-radius: 9px; }
+  .shell--map-first .brand-name { font-size: 1rem; }
+  .shell--map-first .omnibox { flex: 1 1 160px; min-width: min(160px, 100%); }
+  .shell--map-first .header-weather {
+    /* Restore the already existing weather summary on narrow screens. */
+    display: flex;
+    flex: 1 0 100%;
+    max-width: none;
+    gap: .3rem .65rem;
+    line-height: 1.35;
+  }
+  .shell--map-first .more-menu { margin-left: auto; }
+  .shell--map-first .status-pill { flex: 1 1 100%; margin-left: 0; }
+  .shell--map-first .spot-card {
+    left: .5rem;
+    right: .5rem;
+    top: auto;
+    bottom: max(36px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: min(58%, 540px);
+    border-radius: 24px 24px 16px 16px;
+  }
+  .shell--map-first .spot-card h3 { font-size: 1.35rem; }
+  .shell--map-first .key-hint { bottom: max(40px, env(safe-area-inset-bottom, 0px)); }
+}
+.shell--map-first .omnibox-clear[hidden] { display: none; }
+
+/* Live-baseline-only partner/event overlays and fallback actions keep their semantics. */
+.shell--map-first :is(.partner-overlay, .event-link-overlay) {
+  border-radius: 14px;
+  padding: .75rem;
+  overflow-wrap: anywhere;
+}
+.shell--map-first :is(.partner-overlay__title, .event-link-overlay__title) {
+  font-size: .85rem;
+  line-height: 1.4;
+}
+.shell--map-first :is(.partner-overlay__list, .event-link-overlay__list) {
+  font-size: .95rem;
+  line-height: 1.5;
+}
+.shell--map-first .empty-actions .empty-reset { min-height: 44px; overflow-wrap: anywhere; }
+
+/* Live brand is longer than main-base "SpotMap"; allow reflow at text zoom. */
+@media (max-width: 860px) {
+  .shell--map-first .brand > div:last-child { min-width: 0; }
+  .shell--map-first .brand-name { white-space: normal; overflow-wrap: anywhere; }
+}
